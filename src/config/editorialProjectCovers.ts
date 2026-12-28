@@ -36,6 +36,6 @@ export const editorialProjectCovers = {
 } as const;
 
 export function hasEditorialProjectCover(project: Project): boolean {
-  return !!project.id && Object.prototype.hasOwnProperty.call(editorialProjectCovers, project.id);
+  return !!project.cover;
 }
 

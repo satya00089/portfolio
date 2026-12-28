@@ -1,0 +1,52 @@
+{
+  "name": "Alex Morgan",
+  "title": "Software Engineer",
+  "headline": "Web applications \u00b7 APIs \u00b7 Design",
+  "description": "Alex Morgan's software engineering portfolio.",
+  "url": "",
+  "basePath": "/",
+  "locale": "en-US",
+  "favicon": "favicon-placeholder.svg",
+  "resumePdf": "",
+  "careerStart": "2022-01",
+  "githubUsername": "",
+  "location": {
+    "label": "London, UK",
+    "short": "London, UK",
+    "latitude": 51.5072,
+    "longitude": -0.1276,
+    "timezone": "UTC +00:00"
+  },
+  "hero": {
+    "role": "SOFTWARE ENGINEER / BUILDER",
+    "firstWord": "ENGINEER",
+    "secondWord": "PORTFOLIO",
+    "introLead": "I build things",
+    "introSecond": "that",
+    "introEmphasis": "work.",
+    "description": "I turn thoughtful designs into reliable, accessible software.",
+    "captionRole": "ENGINEER",
+    "stack": "TYPESCRIPT / REACT / APIS",
+    "metricValue": "3",
+    "metricLabel": "Core tools"
+  },
+  "atlas": {
+    "description": "My work connects user interfaces, APIs and the systems behind them.",
+    "areas": [
+      "Design",
+      "Development",
+      "Delivery"
+    ]
+  },
+  "workIntro": "Explore a selection of projects and the decisions behind them.",
+  "features": {
+    "atlas": true,
+    "githubCity": true
+  },
+  "demoIntegrations": {
+    "siteUrl": "",
+    "ragApiUrl": "",
+    "mailApiUrl": ""
+  },
+  "assetDirectory": "public-template"
+}

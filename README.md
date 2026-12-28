@@ -33,36 +33,35 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 
 ## 🚀 Use this as your own portfolio
 
-This repository is intended to be a ready-to-customize portfolio template. There are two easy ways to get started:
-
-### Option A — Use the GitHub "Use this template" button
-
-1. On the GitHub page for this repo click the **"Use this template"** button
-2. Create a new repository under your account
-3. Clone your new repo locally and follow the quick-start checklist below
-
-### Option B — Clone directly
+Use GitHub's **Use this template** button (or clone the repository), then:
 
 ```bash
-git clone https://github.com/satya00089/portfolio.git my-portfolio
-cd my-portfolio
-npm install
+npm ci
+npm run init:portfolio -- --replace
 npm run dev
 ```
 
-Quick start (do these first)
+The initialization command backs up the two existing configuration files and GitHub calendar in the ignored `.portfolio-backup/` directory, replaces the profile with an editable fictional starter and clears the old calendar, and switches assets to `public-template/`. Your new site will not serve the original author's portrait, résumé, screenshots or contact/AI services. It does not deploy anything.
 
-- Open `src/config/portfolioData.ts` and replace the sample data with your name, bio, links, and projects — this is the single most important file to customize.
-- Replace social/profile links and contact details.
-- Update or remove example projects (the `projects` array) and add your screenshots or links.
-- Set `projectDisplay.featuredCount` and order the `projects` array to choose which projects appear in Selected Work.
-- See [Project order and artwork](docs/PROJECT_ARTWORK.md) for image hosting guidance and a copy-ready Wabi-Sabi artwork prompt.
-- (Optional) Add preview images in `public/` named `preview-home.png`, `preview-projects.png`, `preview-cli.png` so the GitHub template page renders them.
-- If you plan to deploy to GitHub Pages, update `package.json` -> `homepage` and `vite.config.ts` -> `base`.
+### Customize two files, not components
 
-Why `src/config/portfolioData.ts`?
+| File | What to change |
+| --- | --- |
+| `src/config/siteSettings.json` | Your name, role, location/coordinates/time zone, hero text, career start month, GitHub username, favicon, PDF, URL, base path, asset folder, and optional Atlas/GitHub City sections |
+| `src/config/portfolioData.ts` | Your photo, email and social links, projects and covers, experience, education, certifications, skills |
 
-All site content (projects, skills, education, experience, and basic profile info) is driven by `src/config/portfolioData.ts`. Editing that file is the fastest way to make this site yours.
+Place your own portrait (prefer a transparent PNG or WebP), project images, favicon and optional résumé PDF in `public-template/`, and reference their filenames in the configuration. The sample omits the original custom portrait mask; a new portrait does not need a custom SVG mask. Set `resumePdf` to an empty string to hide PDF links.
+
+Set your public GitHub username in `siteSettings.json`, then run `npm run refresh:github`. The city displays only a matching username's snapshot; it never renders someone else's contributions. Leave it empty or set `features.githubCity` to false to hide it. Change `location.latitude` and `location.longitude` to move the map marker, or disable the Atlas. Update the ordered `projects` array and `projectDisplay.featuredCount` to choose Featured Work; add `cover` if you want an editorial browser-frame screenshot (see [Project artwork](docs/PROJECT_ARTWORK.md)).
+
+**Contact and CLI work without backend setup.** The local CLI reads your own résumé data. The contact form opens the visitor's email application if no mail API is supplied. If you operate compatible APIs, copy `.env.example` to `.env.local` and set `VITE_BACKEND_API_URL` and/or `VITE_MAIL_API_URL`. These are public browser-visible URLs. Never store credentials in Vite variables. The original demo endpoints are restricted in the client to the original published site; they are not passed to other templates.
+
+### Deployment
+
+- Set `url` to your published website and `basePath` to `/` for a root domain (Vercel/Netlify or a GitHub user site) or `/your-repo/` for GitHub project Pages.
+- For GitHub Pages, use the repository's existing workflow, enable Pages with the `gh-pages` branch as the source, and push your configuration to main. The workflow refuses to deploy uninitialized copies of the demo.
+- For hosts outside GitHub, build command: `npm run build`; output directory: `dist`. Set public endpoint variables only if you operate those services.
+- Run `npm run build` and `npm run lint` locally before publishing.
 
 ## ☁️ One-click Deploy
 
@@ -102,6 +101,7 @@ src/
 │   ├── PortfolioPage.tsx
 │   └── ResumePage.tsx
 ├── config/             # Configuration files
+│   ├── siteSettings.json
 │   └── portfolioData.ts
 ├── context/            # React contexts (Theme)
 ├── types/              # TypeScript type definitions
@@ -114,7 +114,7 @@ Project visual customization guidance lives in `docs/PROJECT_ARTWORK.md`.
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js 22 (recommended; Vite 7 requires a supported modern Node version)
 - npm or yarn package manager
 
 ### Installation
@@ -172,8 +172,8 @@ Tailwind configuration can be modified in `tailwind.config.js`.
 
 This project is configured for deployment to GitHub Pages:
 
-1. Update the `homepage` field in `package.json` with your GitHub Pages URL
-2. Update the `base` field in `vite.config.ts` to match your repository name
+1. Set `url` and `basePath` in `src/config/siteSettings.json`
+2. Initialize and personalize your portfolio as described above
 3. Run the deployment command:
 
 ```bash
@@ -182,7 +182,7 @@ npm run deploy
 
 ## 📄 License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is open source and available under the [MIT License](LICENSE.md).
 
 ## 👤 Author
 
@@ -201,4 +201,4 @@ Built with ❤️ using React + TypeScript + Vite
 
 ### GitHub City data
 
-Run `npm run refresh:github` to refresh the public rolling-year contribution calendar (set `GITHUB_USERNAME` to change the profile). Existing GitHub Pages deployments attempt this refresh before building; if GitHub is temporarily unavailable, the checked-in snapshot remains in place and the city displays its actual date range. No extra scheduled Actions runs or private contribution tokens are required.
+Run `npm run refresh:github` to refresh the public rolling-year contribution calendar (uses the configured `githubUsername`; a temporary override only displays if it matches the configuration). Existing GitHub Pages deployments attempt this refresh before building; if GitHub is temporarily unavailable, the checked-in snapshot remains in place and the city displays its actual date range. No extra scheduled Actions runs or private contribution tokens are required.

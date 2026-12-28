@@ -1,6 +1,9 @@
 import type { Portfolio } from "../types/portfolio";
+import site from "./siteSettings.json";
+import { originalPortraitMask } from "./portraitCutout";
+import { editorialProjectCovers } from "./editorialProjectCovers";
 
-const CAREER_START = "2018-03";
+const CAREER_START = site.careerStart;
 const [startYear, startMonth] = CAREER_START.split("-").map(Number);
 const now = new Date();
 export const EXPERIENCE_YEARS = `${Math.max(0, Math.floor(
@@ -10,14 +13,14 @@ export const EXPERIENCE_YEARS = `${Math.max(0, Math.floor(
 export const PORTFOLIO_INFO: Portfolio = {
   meta: {
     createdAt: new Date().toISOString(),
-    locale: "en-US",
-    url: "https://satya00089.github.io/portfolio", // update if you have a custom domain
-    pdf: `${import.meta.env.BASE_URL}resume.pdf`,
+    locale: site.locale,
+    url: site.url || undefined,
+    pdf: site.resumePdf ? `${import.meta.env.BASE_URL}${site.resumePdf}` : undefined,
   },
   personal: {
-    name: "Satya Subudhi",
-    title: "Senior Full Stack Developer",
-    headline: "Python · React · Agentic AI · Cloud Engineering",
+    name: site.name,
+    title: site.title,
+    headline: site.headline,
     // avatar can be a string, an object with { url, label }, or an array of those.
     avatar: [
       // use public root path so Vite serves the static asset from /public/profile.jpg
@@ -28,14 +31,15 @@ export const PORTFOLIO_INFO: Portfolio = {
       `Senior Full Stack Developer with ${EXPERIENCE_YEARS} years of experience at Unisys, building enterprise cloud platforms, AI-powered engineering automation, and scalable applications. I work across Python, FastAPI, React, TypeScript, agentic AI workflows, RAG, and AWS/Azure, owning delivery from architecture through production.`,
     // optional hero summary used in the site hero; keeps a concise, senior-level intro tuned to your data
     hero: {
+      portraitMask: originalPortraitMask,
       summary:
         `Senior Full Stack Developer with ${EXPERIENCE_YEARS} years of experience building reliable web platforms, Python APIs, agentic AI workflows, and cloud infrastructure.`,
     },
     contact: {
       email: "satyasubudhi089@gmail.com",
       phone: "+91 9937 446 070",
-      location: "Bangalore, India",
-      website: "https://satya00089.github.io/portfolio",
+      location: site.location.label,
+      website: site.url || undefined,
       socials: [
         {
           label: "LinkedIn",
@@ -357,6 +361,7 @@ export const PORTFOLIO_INFO: Portfolio = {
   projects: [
     {
       id: "diagramwise",
+      cover: editorialProjectCovers["diagramwise"],
       title: "Diagramwise",
       short: "A browser workspace for designing and sharing system architecture.",
       description:
@@ -377,6 +382,7 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
     {
       id: "landing-zone-orchestrator",
+      cover: editorialProjectCovers["landing-zone-orchestrator"],
       title: "Orchestrator",
       short: "A guided way to configure cloud foundations and generate Terraform.",
       description:
@@ -407,6 +413,7 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
     {
       id: "learn-algo",
+      cover: editorialProjectCovers["learn-algo"],
       title: "Learn Algo",
       short: "Step through algorithms visually, one decision at a time.",
       description:
@@ -433,6 +440,7 @@ export const PORTFOLIO_INFO: Portfolio = {
     projects: [
       {
         id: "vasantha-vijaya-dairy",
+      cover: editorialProjectCovers["vasantha-vijaya-dairy"],
         title: "Vasantha Vijaya Dairy",
         short: "A welcoming online home for a neighbourhood shop.",
         description: "A bilingual website for Vasantha Vijaya Dairy, introducing its pickle-packing service, dairy products, groceries and pooja essentials, with easy ways for customers to call, get directions or ask on WhatsApp.",

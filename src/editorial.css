@@ -1854,3 +1854,6 @@ body:has(.ed-portfolio) .project-dialog__playground a {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A template may omit a portrait, or use a longer name. */
+.ed-portrait-fallback { font-weight: 800; font-size: clamp(4rem, 15vw, 12rem); align-self: center; color: var(--muted); }

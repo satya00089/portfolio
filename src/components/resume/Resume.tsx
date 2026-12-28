@@ -379,13 +379,13 @@ export const Resume: React.FC<{ className?: string }> = ({
             © {new Date().getFullYear()} {personal.name}
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href={meta.pdf ?? "/resume.pdf"}
+            {meta.pdf && <a
+              href={meta.pdf}
               className="inline-flex items-center gap-2 text-sm underline"
               download
             >
               <FaFileDownload className="w-4 h-4" /> Download PDF
-            </a>
+            </a>}
           </div>
         </div>
       </footer>

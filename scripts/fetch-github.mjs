@@ -1,8 +1,9 @@
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
-const username = process.env.GITHUB_USERNAME || "satya00089";
+const site = JSON.parse(await readFile(new URL("../src/config/siteSettings.json", import.meta.url), "utf8"));
+const username = process.env.GITHUB_USERNAME || site.githubUsername;
 
 // Use only the publicly displayed calendar, even on an authenticated machine.
 export function parsePublicCalendar(html, username) {
@@ -59,6 +60,7 @@ export function parsePublicCalendar(html, username) {
 }
 
 async function refresh() {
+  if (!username) { console.log("GitHub City is not configured; skipping refresh."); return; }
   if (!/^[a-zA-Z0-9-]+$/.test(username)) throw new Error("Invalid GitHub username");
   const response = await fetch(`https://github.com/users/${username}/contributions`, {
     headers: { Accept: "text/html" },

@@ -12,6 +12,8 @@ import { Link } from "react-router-dom";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { useTheme } from "../context/ThemeContext";
 import { ContactForm } from "../components/ContactForm";
+import { site, asset, nameParts, monogram } from "../config/site";
+import calendar from "../../data/github.json";
 import { EXPERIENCE_YEARS, PORTFOLIO_INFO } from "../config/portfolioData";
 import type { Project } from "../types/portfolio";
 import { ProjectModal } from "../components/ProjectModal";
@@ -33,16 +35,24 @@ const nav = [
   ["atlas", "Atlas"],
   ["skills", "Expertise"],
   ["contact", "Contact"],
-] as const;
+].filter(([id]) => id !== "atlas" || site.features.atlas);
 
 function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
   event.preventDefault();
   const target = document.getElementById(id);
-  target?.focus({ preventScroll: true });
-  target?.scrollIntoView({
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth",
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  const header = document.querySelector<HTMLElement>(".ed-header");
+  const heading = target.querySelector(".ed-section-heading, .ed-contact-inner") ?? target;
+  // Use the heading, not the padded section. Native scrollIntoView combines
+  // global scroll-padding with section scroll-margin and makes a double gap.
+  const transform = getComputedStyle(heading).transform;
+  const shift = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
+  const top = id === "about" ? 0 : window.scrollY + heading.getBoundingClientRect().top - shift -
+    (header?.getBoundingClientRect().height ?? 0) - 24;
+  window.scrollTo({
+    top: Math.max(0, top),
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
   });
 }
 
@@ -93,7 +103,7 @@ function RollingWord({ first, second }: { first: string; second: string }) {
   return (
     <div ref={wordRef} className="ed-roll" aria-hidden="true">
       {[first, second].map((word, row) => (
-        <div className={`ed-roll-row ed-roll-row-${row}`} key={word}>
+        <div className={`ed-roll-row ed-roll-row-${row}`} key={row}>
           {Array.from(word, (letter, i) => (
             <span
               className="ed-roll-letter"
@@ -114,7 +124,9 @@ function EditorialHero() {
     ? profile.avatar
     : [profile.avatar];
   const preferred = images[1] ?? images[0];
-  const photo = typeof preferred === "string" ? preferred : preferred?.url;
+  const source = typeof preferred === "string" ? preferred : preferred?.url;
+  const photo = source ? asset(source) : undefined;
+  const mask = profile.hero?.portraitMask;
   return (
     <section
       id="about"
@@ -125,25 +137,24 @@ function EditorialHero() {
       <div className="ed-hero">
         <div className="ed-hero-top">
           <span>
-            <span className="ed-dot" /> BASED IN BENGALURU, INDIA
+            <span className="ed-dot" /> {site.location.label ? `BASED IN ${site.location.label.toUpperCase()}` : "INDEPENDENT"}
           </span>
-          <span>INDEPENDENT BUILDER / FULL STACK</span>
+          <span>{site.hero.role}</span>
         </div>
         <h1 id="ed-title" className="ed-sr">
-          {profile.name} — Full-stack engineer and product builder
+          {profile.name} — {profile.title}
         </h1>
-        <RollingWord first="ENGINEER" second="PORTFOLIO" />
+        <RollingWord first={site.hero.firstWord} second={site.hero.secondWord} />
         <div className="ed-hero-stage">
           <div className="ed-hero-intro">
             <span className="ed-index">01 / INTRODUCTION</span>
             <h2>
-              I build things
+              {site.hero.introLead}
               <br />
-              that <em>work.</em>
+              {site.hero.introSecond} <em>{site.hero.introEmphasis}</em>
             </h2>
             <p>
-              From the first pixel to the last mile of infrastructure. I build
-              enterprise platforms, AI agents, and useful products.
+              {site.hero.description}
             </p>
             <a
               className="ed-pill ed-primary"
@@ -155,10 +166,10 @@ function EditorialHero() {
           </div>
           <div className="ed-portrait">
             <div className="ed-portrait-grid" aria-hidden="true" />
-            {photo?.endsWith("profile1.jpg") ? (
+            {photo && mask ? (
               <svg
                 className="ed-portrait-cutout"
-                viewBox="345 260 680 1090"
+                viewBox={mask.viewBox}
                 role="img"
                 aria-label={profile.name}
               >
@@ -167,26 +178,26 @@ function EditorialHero() {
                     <feMorphology operator="erode" radius="1.8" />
                     <feGaussianBlur stdDeviation="0.9" />
                   </filter>
-                  <mask id="ed-profile-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1367" height="1512" style={{ maskType: "alpha" }}>
+                  <mask id="ed-profile-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width={mask.width} height={mask.height} style={{ maskType: "alpha" }}>
                     <path
                       fill="white"
                       filter="url(#ed-profile-edge)"
-                      d="M 579,344 C 582,334 591,328 606,323 C 625,315 645,304 666,300 C 693,294 719,298 741,302 C 766,308 789,322 800,338 L 810,348 L 808,355 L 806,361 C 815,381 815,412 810,440 C 808,471 795,502 780,529 L 780,556 C 790,565 798,580 805,591 C 820,605 839,614 855,624 C 881,638 908,651 928,669 C 947,687 956,716 959,746 C 963,791 959,832 961,876 C 963,926 957,969 946,998 C 935,1026 911,1047 887,1057 L 883,1180 C 882,1225 897,1266 897,1305 L 895,1370 L 450,1370 L 459,1311 C 468,1280 478,1228 483,1183 C 490,1128 494,1075 498,1030 C 481,1024 464,1015 453,1001 C 438,988 434,964 435,936 C 436,908 440,879 442,853 L 449,790 C 452,754 461,717 475,684 C 487,656 508,640 534,626 L 574,608 C 587,602 599,595 602,589 C 595,576 590,566 593,553 L 589,536 L 590,520 L 587,515 L 590,506 L 597,495 L 587,489 L 586,483 C 590,476 595,469 598,461 C 600,453 597,445 594,436 C 591,426 596,411 600,397 L 606,377 C 610,369 608,362 603,357 C 593,355 582,351 579,344 Z"
+                      d={mask.path}
                     />
                   </mask>
                 </defs>
                 <image
                   href={photo}
-                  width="1367"
-                  height="1512"
+                  width={mask.width}
+                  height={mask.height}
                   mask="url(#ed-profile-silhouette)"
                 />
               </svg>
             ) : (
-              photo && <img src={photo} alt={profile.name} fetchPriority="high" />
+              photo ? <img src={photo} alt={profile.name} fetchPriority="high" /> : <span className="ed-portrait-fallback" aria-hidden="true">{monogram}</span>
             )}
             <span className="ed-portrait-caption">
-              <span className="ed-dot" /> SATYA SUBUDHI <span> / </span> ENGINEER
+              <span className="ed-dot" /> {profile.name.toUpperCase()} <span> / </span> {site.hero.captionRole}
             </span>
             <span className="ed-portrait-label">FIG. 01</span>
           </div>
@@ -197,8 +208,8 @@ function EditorialHero() {
               <span>Years in engineering</span>
             </div>
             <div>
-              <strong>2</strong>
-              <span>Cloud ecosystems</span>
+              <strong>{site.hero.metricValue}</strong>
+              <span>{site.hero.metricLabel}</span>
             </div>
             <div>
               <strong>{projects.length + clientProjects.length}</strong>
@@ -207,7 +218,7 @@ function EditorialHero() {
           </div>
         </div>
         <div className="ed-hero-bottom">
-          <span>REACT / PYTHON / AI / CLOUD</span>
+          <span>{site.hero.stack}</span>
           <span className="ed-scroll-label">
             SCROLL TO EXPLORE <ArrowDown size={13} />
           </span>
@@ -230,12 +241,7 @@ function ProjectFeature({
   client?: boolean;
 }) {
   const hasCover = hasEditorialProjectCover(project);
-  const preview =
-    project.id === "diagramwise"
-      ? `${import.meta.env.BASE_URL}diagramwise.png`
-      : project.image?.startsWith(import.meta.env.BASE_URL)
-        ? project.image
-        : (project.artwork ?? project.image);
+  const preview = project.image ?? project.artwork;
   return (
     <article className="ed-project ed-reveal">
       <button
@@ -254,11 +260,9 @@ function ProjectFeature({
           <EditorialProjectCover project={project} />
         ) : preview ? (
           <img
-            src={preview}
+            src={asset(preview)}
             alt={
-              project.id === "diagramwise"
-                ? (project.imageAlt ?? project.title)
-                : preview === project.artwork
+              preview === project.artwork
                   ? `${project.title} illustration`
                   : (project.imageAlt ?? project.title)
             }
@@ -308,6 +312,12 @@ function ProjectFeature({
 }
 
 function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
+  // The source map uses an 800 × 400 equirectangular projection.
+  const loc = site.location;
+  const x = Math.round(((loc.longitude + 180) / 360 * 800) * 10) / 10;
+  const y = Math.round(((90 - loc.latitude) / 180 * 400) * 10) / 10;
+  const lineX = x > 750 ? x - 32.6 : x + 32.6;
+  const lineY = y > 70 ? y - 66.2 : y + 66.2;
   return (
     <section
       id="atlas"
@@ -323,8 +333,7 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
           Internet scale.
         </h2>
         <p>
-          My base is Bengaluru. My work spans the interface, the cloud, and the
-          systems in between.
+          {site.atlas.description}
         </p>
       </div>
       <div className="ed-map ed-reveal">
@@ -334,10 +343,9 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
           aria-labelledby="map-title map-desc"
           preserveAspectRatio="xMidYMid meet"
         >
-          <title id="map-title">World map with Bengaluru marked</title>
+          <title id="map-title">World map with {loc.label} marked</title>
           <desc id="map-desc">
-            A world coastline map showing Bengaluru, India, the base of Satya's
-            work.
+            A world coastline map showing {loc.label}, the base of {profile.name}'s work.
           </desc>
           <defs>
             <pattern
@@ -359,7 +367,7 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
             <path d={WORLD_LAND_PATH} fillRule="evenodd" />
           </g>
           <path
-            d="M572.4 171.2L572.4 105 605 105"
+            d={`M${x} ${y}L${x} ${lineY} ${lineX} ${lineY}`}
             stroke="currentColor"
             strokeWidth="1"
             strokeDasharray="5 5"
@@ -368,26 +376,26 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
           />
           <circle
             className="ed-map-ripple"
-            cx="572.4"
-            cy="171.2"
+            cx={x}
+            cy={y}
             r="17"
             fill="none"
             stroke="#dd4d35"
             strokeWidth="1.5"
           />
-          <circle cx="572.4" cy="171.2" r="6.5" fill="#dd4d35" />
-          <circle cx="572.4" cy="171.2" r="2" fill="#fff" />
+          <circle cx={x} cy={y} r="6.5" fill="#dd4d35" />
+          <circle cx={x} cy={y} r="2" fill="#fff" />
         </svg>
         <div className="ed-map-card">
           <span className="ed-dot" />
           <div>
-            <strong>Bengaluru, IN</strong>
-            <span>Home base · 12.97° N, 77.59° E</span>
+            <strong>{loc.short || loc.label}</strong>
+            <span>Home base · {Math.abs(loc.latitude).toFixed(2)}° {loc.latitude >= 0 ? "N" : "S"}, {Math.abs(loc.longitude).toFixed(2)}° {loc.longitude >= 0 ? "E" : "W"}</span>
           </div>
         </div>
         <div
           className="ed-map-projects"
-          aria-label="Selected builds from Bengaluru"
+          aria-label={`Selected builds from ${loc.label}`}
         >
           {projects.slice(0, 3).map((project, index) => (
             <button
@@ -409,15 +417,11 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
         </div>
         <div className="ed-map-caption">
           <span>WORLD / BUILD ATLAS</span>
-          <span>UTC +05:30</span>
+          <span>{loc.timezone}</span>
         </div>
       </div>
       <div className="ed-atlas-stats">
-        {[
-          "Design & architecture",
-          "Full-stack development",
-          "Cloud & AI engineering",
-        ].map((item, index) => (
+        {site.atlas.areas.map((item, index) => (
           <div className="ed-reveal" key={item}>
             <span>0{index + 1}</span>
             <strong>{item}</strong>
@@ -510,11 +514,10 @@ function PortfolioContent() {
             setMenuOpen(false);
           }}
         >
-          <span className="ed-monogram">S.</span>
+          <span className="ed-monogram">{monogram}</span>
           <span>
-            Satya
-            <br />
-            <strong>Subudhi</strong>
+            {nameParts[0]}
+            {nameParts.length > 1 && <><br /><strong>{nameParts.slice(1).join(" ")}</strong></>}
           </span>
         </a>
         <nav
@@ -578,8 +581,7 @@ function PortfolioContent() {
               to <em>impact.</em>
             </h2>
             <p>
-              Products I've designed and built across system design, learning,
-              and cloud infrastructure. Explore the details behind each one.
+              {site.workIntro}
             </p>
           </div>
           <div className="ed-projects">
@@ -690,7 +692,7 @@ function PortfolioContent() {
             </Link>
           </div>
         </section>
-        <WorkAtlas onOpen={setSelected} />
+        {site.features.atlas && <WorkAtlas onOpen={setSelected} />}
         <section id="skills" tabIndex={-1} className="ed-section ed-skills">
           <div className="ed-section-heading ed-reveal">
             <span className="ed-index">05 / EXPERTISE</span>
@@ -714,9 +716,12 @@ function PortfolioContent() {
             ))}
           </div>
         </section>
-        <div className="ed-section ed-city">
-          <GitHubCity />
-        </div>
+        {site.features.githubCity && site.githubUsername && (
+          <div className="ed-section ed-city">
+            {calendar.username.toLowerCase() === site.githubUsername.toLowerCase() ? <GitHubCity /> :
+              <p className="ed-city-unavailable">GitHub contribution data will appear after the next calendar refresh.</p>}
+          </div>
+        )}
         <section id="contact" tabIndex={-1} className="ed-contact">
           <div className="ed-contact-inner">
             <div>
@@ -751,13 +756,13 @@ function PortfolioContent() {
                 <Link to="/resume">
                   View résumé <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
-                <a href={`${import.meta.env.BASE_URL}resume.pdf`}>
+                {PORTFOLIO_INFO.meta?.pdf && <a href={PORTFOLIO_INFO.meta.pdf}>
                   PDF <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+                </a>}
               </div>
             </div>
             <div className="ed-contact-form">
-              <ContactForm sendTo={email} />
+              {email ? <ContactForm sendTo={email} /> : <p>Contact details have not been configured.</p>}
             </div>
           </div>
           <footer className="ed-footer">

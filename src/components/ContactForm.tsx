@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { mailApiUrl } from "../config/site";
 
 type ContactState = { name: string; email: string; message: string };
 
@@ -30,7 +31,7 @@ export const ContactForm: React.FC<{
     setSuccess(null);
     setErrorMsg(null);
 
-    const endpoint = import.meta.env.VITE_MAIL_API_URL + "/send";
+    const endpoint = mailApiUrl.replace(/\/$/, "") + "/send";
 
     // require a recipient address somewhere (either env or passed prop)
     if (!DEFAULT_TO) {
@@ -41,6 +42,16 @@ export const ContactForm: React.FC<{
         "Recipient address not configured. Contact admin to enable messaging.",
       );
       setSuccess(false);
+      setLoading(false);
+      return;
+    }
+
+    if (!mailApiUrl) {
+      // A static template can contact its own configured email address without
+      // submitting any visitor information to another person's backend.
+      const subject = encodeURIComponent(`Website contact from ${state.name || state.email}`);
+      const body = encodeURIComponent(`${state.message}\n\nFrom: ${state.name} <${state.email}>`);
+      window.location.href = `mailto:${DEFAULT_TO}?subject=${subject}&body=${body}`;
       setLoading(false);
       return;
     }
@@ -129,7 +140,7 @@ export const ContactForm: React.FC<{
           disabled={loading}
           className="px-4 py-2 rounded-lg text-white bg-[var(--brand)] disabled:opacity-60"
         >
-          {loading ? "Sending..." : "Send message"}
+          {loading ? "Sending..." : mailApiUrl ? "Send message" : "Open email app"}
         </button>
 
         {success === true && (

@@ -1,10 +1,9 @@
 import type { Project } from "../types/portfolio";
 
-import { editorialProjectCovers } from "../config/editorialProjectCovers";
 
 /** Actual public product and client website screens, not generated mock interfaces. */
 export function EditorialProjectCover({ project }: { project: Project }) {
-  const cover = editorialProjectCovers[project.id as keyof typeof editorialProjectCovers];
+  const cover = project.cover;
   if (!cover) return null;
   return (
     <div className={`ed-cover ed-cover-${project.id}${cover.wide ? " ed-cover-wide" : ""}`}>

@@ -6,6 +6,8 @@ import { ScrollProgressBar } from "../components/shared/ScrollProgressBar";
 import { Resume } from "../components/resume/Resume";
 import { Footer } from "../components/shared/Footer";
 import "../editorial.css";
+import { nameParts, monogram } from "../config/site";
+import { PORTFOLIO_INFO } from "../config/portfolioData";
 
 function ResumeContent() {
   const { dark, toggle } = useTheme();
@@ -14,11 +16,10 @@ function ResumeContent() {
       <ScrollProgressBar />
       <header className="ed-header ed-resume-header print:hidden">
         <Link to="/" className="ed-brand" aria-label="Back to portfolio">
-          <span className="ed-monogram">S.</span>
+          <span className="ed-monogram">{monogram}</span>
           <span>
-            Satya
-            <br />
-            <strong>Subudhi</strong>
+            {nameParts[0]}
+            {nameParts.length > 1 && <><br /><strong>{nameParts.slice(1).join(" ")}</strong></>}
           </span>
         </Link>
         <Link to="/" className="ed-text-link ed-resume-back">
@@ -33,12 +34,12 @@ function ResumeContent() {
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <a
+          {PORTFOLIO_INFO.meta?.pdf && <a
             className="ed-pill ed-primary"
-            href={`${import.meta.env.BASE_URL}resume.pdf`}
+            href={PORTFOLIO_INFO.meta.pdf}
           >
             PDF <ArrowUpRight size={14} />
-          </a>
+          </a>}
         </div>
       </header>
       <main className="ed-resume-content">

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import calendar from "../../data/github.json";
+import snapshot from "../../data/github.json";
+
+// Explicit shape supports an empty starter calendar as well as populated data.
+const calendar: { username: string; total: number; start: string; end: string; counts: number[]; levels: string } = snapshot;
 import { useTheme } from "../context/ThemeContext";
 
 // Mix the same six-digit theme tokens used by the surrounding editorial UI.

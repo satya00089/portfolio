@@ -3,7 +3,6 @@
   "private": false,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://satya00089.github.io/portfolio",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -12,7 +11,8 @@
     "preview": "vite preview",
     "deploy": "gh-pages -d dist",
     "format": "prettier --write .",
-    "tw:init": "tailwindcss init -p"
+    "tw:init": "tailwindcss init -p",
+    "init:portfolio": "node scripts/init-portfolio.mjs"
   },
   "dependencies": {
     "@tailwindcss/line-clamp": "^0.4.4",

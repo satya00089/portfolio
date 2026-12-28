@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { Portfolio } from "../types/portfolio";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
 
-const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+import { ragApiUrl } from "../config/site";
+
+const API_URL = ragApiUrl;
 
 type Props = { open?: boolean; onClose?: () => void };
 
@@ -351,6 +353,10 @@ export default function CLIResume({ open = false, onClose }: Props) {
           await typeOut(`(terminal cleared)\n`);
           break;
         default:
+          if (!API_URL) {
+            await typeOut(`Unknown command: ${cmd}. Type help for available commands.\n`);
+            break;
+          }
           setProcessing(true);
           try {
             const resp = await queryRagApi(cmd);
@@ -445,7 +451,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
   }
 
   async function queryRagApi(q: string) {
-    const url = `${API_URL}/api/query`;
+    const url = `${API_URL.replace(/\/$/, "")}/api/query`;
     const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
