@@ -5,7 +5,7 @@ export const PORTFOLIO_INFO: Portfolio = {
     createdAt: new Date().toISOString(),
     locale: "en-US",
     url: "https://satya00089.github.io/portfolio", // update if you have a custom domain
-    pdf: "/resume.pdf",
+    pdf: `${import.meta.env.BASE_URL}resume.pdf`,
   },
   personal: {
     name: "Satya Subudhi",

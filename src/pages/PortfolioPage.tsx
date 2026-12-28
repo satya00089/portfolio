@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
-import { ArrowDown, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { useTheme } from "../context/ThemeContext";
@@ -10,6 +18,7 @@ import type { Project } from "../types/portfolio";
 import { ProjectModal } from "../components/ProjectModal";
 import CLIResume from "../components/CLIResume";
 import { GitHubCity } from "../components/GitHubCity";
+import { WORLD_LAND_PATH } from "../assets/worldLand";
 import "../editorial.css";
 
 const profile = PORTFOLIO_INFO.personal;
@@ -20,6 +29,7 @@ const nav = [
   ["about", "About"],
   ["projects", "Work"],
   ["approach", "Approach"],
+  ["atlas", "Atlas"],
   ["skills", "Expertise"],
   ["contact", "Contact"],
 ] as const;
@@ -128,7 +138,7 @@ function EditorialHero() {
             >
               <defs>
                 <clipPath id="ed-profile-silhouette">
-                  <path d="M 567,347 C 577,335 577,324 601,320 C 625,315 647,300 677,298 C 708,292 750,299 772,310 C 794,317 807,330 818,344 L 815,359 C 819,384 818,425 809,455 C 805,491 791,515 779,535 L 781,555 C 793,562 807,582 824,594 C 866,610 904,637 927,660 C 949,681 960,714 962,750 L 963,894 C 968,940 962,983 950,1009 C 938,1031 913,1048 889,1055 L 892,1190 C 893,1236 904,1283 901,1315 C 891,1343 853,1357 823,1365 L 523,1375 C 489,1365 463,1344 455,1327 L 466,1291 C 474,1230 481,1161 488,1101 L 497,1031 C 477,1022 457,1019 446,1003 C 425,969 434,923 436,890 L 446,790 C 449,735 460,689 481,660 C 501,635 540,613 574,607 L 604,598 C 598,588 593,572 595,553 L 590,535 L 591,516 L 588,510 L 596,492 L 586,485 L 597,456 L 598,437 C 596,422 597,405 604,386 L 597,362 C 587,357 574,354 567,347 Z" />
+                  <path d="M 579,346 C 583,337 584,328 603,323 C 625,315 647,300 677,298 C 708,292 750,299 772,310 C 794,320 806,333 814,347 L 811,359 C 815,384 814,425 806,455 C 805,491 791,515 779,535 L 781,555 C 791,567 803,586 821,601 C 863,619 903,641 924,665 C 946,685 957,716 959,750 L 960,894 C 963,940 959,983 947,1009 C 938,1031 913,1048 889,1055 L 892,1190 C 893,1236 904,1283 901,1315 C 891,1343 853,1357 823,1365 L 523,1375 C 489,1365 463,1344 455,1327 L 466,1291 C 474,1230 481,1161 488,1101 L 497,1031 C 477,1022 457,1019 446,1003 C 425,969 434,923 436,890 L 446,790 C 449,735 460,689 481,660 C 505,639 542,617 576,610 L 604,598 C 598,588 593,572 595,553 L 590,535 L 591,516 L 588,510 L 596,492 L 586,485 L 597,456 L 598,437 C 596,422 597,405 604,386 L 597,362 C 588,356 581,352 579,346 Z" />
                 </clipPath>
               </defs>
               <image
@@ -226,9 +236,27 @@ function ProjectFeature({
           <h3>{project.title}</h3>
           <p>{project.short ?? project.description}</p>
         </div>
-        <button type="button" className="ed-text-link" onClick={onOpen}>
-          Details <ArrowUpRight size={15} />
-        </button>
+        <div className="ed-project-actions">
+          <button type="button" className="ed-text-link" onClick={onOpen}>
+            Details <ArrowUpRight size={15} />
+          </button>
+          {project.links?.find(
+            (link) => link.label.toLowerCase() === "github",
+          ) && (
+            <a
+              className="ed-text-link"
+              href={
+                project.links.find(
+                  (link) => link.label.toLowerCase() === "github",
+                )!.url
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Source <ArrowUpRight size={15} />
+            </a>
+          )}
+        </div>
         <ul className="ed-tags" aria-label="Technologies">
           {project.tags?.slice(0, 5).map((tag) => (
             <li key={tag}>{tag}</li>
@@ -239,9 +267,14 @@ function ProjectFeature({
   );
 }
 
-function WorkAtlas() {
+function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
   return (
-    <section className="ed-section ed-atlas" aria-labelledby="atlas-title">
+    <section
+      id="atlas"
+      tabIndex={-1}
+      className="ed-section ed-atlas"
+      aria-labelledby="atlas-title"
+    >
       <div className="ed-section-heading ed-reveal">
         <span className="ed-index">04 / BUILD ATLAS</span>
         <h2 id="atlas-title">
@@ -263,7 +296,7 @@ function WorkAtlas() {
         >
           <title id="map-title">World map with Bengaluru marked</title>
           <desc id="map-desc">
-            A stylized world map showing Bengaluru, India, the base of Satya's
+            A world coastline map showing Bengaluru, India, the base of Satya's
             work.
           </desc>
           <defs>
@@ -279,20 +312,14 @@ function WorkAtlas() {
           <rect width="800" height="400" fill="url(#ed-map-grid)" />
           <g
             fill="currentColor"
-            opacity=".16"
+            opacity=".24"
             stroke="currentColor"
-            strokeWidth="1.2"
+            strokeWidth=".5"
           >
-            <path d="M52 75L95 51 157 48 210 62 243 94 229 113 206 119 199 149 170 165 159 193 132 185 119 160 94 145 77 115Z" />
-            <path d="M177 177L207 184 223 211 259 228 258 261 238 292 220 318 207 360 187 337 180 300 165 260 155 231Z" />
-            <path d="M291 50L344 37 366 62 340 96 313 101Z" />
-            <path d="M357 83L395 65 438 74 473 48 544 52 594 71 643 64 697 80 747 108 724 142 694 144 678 167 633 172 610 199 586 173 548 190 534 221 509 192 491 155 470 140 452 128 422 118 407 137 373 125Z" />
-            <path d="M374 145L420 137 461 168 452 207 433 257 410 295 386 265 365 221 350 182Z" />
-            <path d="M623 211L665 214 680 229 660 238 630 234Z" />
-            <path d="M649 260L698 245 748 266 753 304 730 324 685 316 647 290Z" />
+            <path d={WORLD_LAND_PATH} fillRule="evenodd" />
           </g>
           <path
-            d="M523 207L523 160 591 160"
+            d="M572.4 171.2L572.4 105 605 105"
             stroke="currentColor"
             strokeWidth="1"
             strokeDasharray="5 5"
@@ -301,15 +328,15 @@ function WorkAtlas() {
           />
           <circle
             className="ed-map-ripple"
-            cx="523"
-            cy="207"
+            cx="572.4"
+            cy="171.2"
             r="17"
             fill="none"
             stroke="#dd4d35"
             strokeWidth="1.5"
           />
-          <circle cx="523" cy="207" r="6.5" fill="#dd4d35" />
-          <circle cx="523" cy="207" r="2" fill="#fff" />
+          <circle cx="572.4" cy="171.2" r="6.5" fill="#dd4d35" />
+          <circle cx="572.4" cy="171.2" r="2" fill="#fff" />
         </svg>
         <div className="ed-map-card">
           <span className="ed-dot" />
@@ -317,6 +344,28 @@ function WorkAtlas() {
             <strong>Bengaluru, IN</strong>
             <span>Home base · 12.97° N, 77.59° E</span>
           </div>
+        </div>
+        <div
+          className="ed-map-projects"
+          aria-label="Selected builds from Bengaluru"
+        >
+          {projects.slice(0, 3).map((project, index) => (
+            <button
+              type="button"
+              key={project.id ?? project.title}
+              className="ed-map-project"
+              style={{ "--i": index } as CSSProperties}
+              onClick={() => onOpen(project)}
+              aria-label={`Explore ${project.title} from build atlas`}
+            >
+              <span className="ed-map-project-number">0{index + 1}</span>
+              <span>
+                <strong>{project.title}</strong>
+                <small>{project.tags?.[0] ?? "Product"}</small>
+              </span>
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          ))}
         </div>
         <div className="ed-map-caption">
           <span>WORLD / BUILD ATLAS</span>
@@ -332,7 +381,6 @@ function WorkAtlas() {
           <div className="ed-reveal" key={item}>
             <span>0{index + 1}</span>
             <strong>{item}</strong>
-            <ArrowUpRight size={18} />
           </div>
         ))}
       </div>
@@ -601,7 +649,7 @@ function PortfolioContent() {
             </Link>
           </div>
         </section>
-        <WorkAtlas />
+        <WorkAtlas onOpen={setSelected} />
         <section id="skills" tabIndex={-1} className="ed-section ed-skills">
           <div className="ed-section-heading ed-reveal">
             <span className="ed-index">05 / EXPERTISE</span>
@@ -659,8 +707,12 @@ function PortfolioContent() {
                 ))}
               </div>
               <div className="ed-resume-links">
-                <Link to="/resume">View résumé ↗</Link>
-                <a href={`${import.meta.env.BASE_URL}resume.pdf`}>PDF ↗</a>
+                <Link to="/resume">
+                  View résumé <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
+                <a href={`${import.meta.env.BASE_URL}resume.pdf`}>
+                  PDF <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
               </div>
             </div>
             <div className="ed-contact-form">
@@ -673,7 +725,7 @@ function PortfolioContent() {
                 © {new Date().getFullYear()} {profile.name}
               </span>
               <a href="#about" onClick={(e) => jump(e, "about")}>
-                Back to top ↑
+                Back to top <ArrowUp size={13} aria-hidden="true" />
               </a>
             </div>
             <div className="ed-footer-name" aria-label={profile.name}>
