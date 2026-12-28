@@ -1,8 +1,12 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { caseStudyPath } from "../lib/projectRoutes";
+import { ProjectPreview } from "./ProjectPreview";
 import { portfolioIcon } from "../lib/portfolioIcons";
 import remarkGfm from "remark-gfm";
+import { ProjectCaseStudy } from "./ProjectCaseStudy";
 import type { Project } from "../types/portfolio";
 import "github-markdown-css/github-markdown-light.css";
 
@@ -55,6 +59,7 @@ export const ProjectModal: React.FC<{
   }, [open, project]);
 
   if (!open || !project) return null;
+  const studyPath = caseStudyPath(project);
 
   return createPortal(
     <dialog
@@ -82,14 +87,11 @@ export const ProjectModal: React.FC<{
       <div className="project-dialog__body">
         {activeTab === "details" ? (
           <div id="project-panel-details" role={iframeAllowed ? "tabpanel" : undefined} aria-labelledby={iframeAllowed ? "project-tab-details" : undefined}>
-            {project.image && (
-              <div className="project-dialog__preview">
-                <img src={project.image} alt={project.imageAlt ?? `${project.title} preview`} className={project.imageFit === "contain" ? "is-contained" : undefined} />
-              </div>
-            )}
-            {project.description && <p className="project-dialog__description">{project.description}</p>}
-            {(project.href || Boolean(project.links?.length)) && (
+            <ProjectPreview project={project} />
+            {(project.caseStudy ? project.short ?? project.description : project.description) && <p className="project-dialog__description">{project.caseStudy ? project.short ?? project.description : project.description}</p>}
+            {(project.href || Boolean(project.links?.length) || studyPath) && (
               <div className="project-dialog__links">
+                {studyPath && <Link to={studyPath}>Read full case study <ArrowUpRight size={14} aria-hidden="true" /></Link>}
                 {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">Visit project <ArrowUpRight size={14} aria-hidden="true" /></a>}
                 {project.links?.map((link) => {
                   const Icon = portfolioIcon(link.icon);
@@ -98,6 +100,8 @@ export const ProjectModal: React.FC<{
               </div>
             )}
             {Boolean(project.tags?.length) && <div className="project-dialog__tags" aria-label="Technologies">{project.tags?.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+            {project.caseStudy && <ProjectCaseStudy key={project.id ?? project.title} study={project.caseStudy} />}
+            {project.caseStudy && project.description && project.description !== project.short && <details className="project-dialog__readme"><summary>More about the project <span aria-hidden="true">＋</span></summary><p className="project-dialog__description">{project.description}</p></details>}
             {readme && (
               <details className="project-dialog__readme">
                 <summary>Read project README <span aria-hidden="true">＋</span></summary>

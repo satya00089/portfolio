@@ -49,7 +49,7 @@ Leave `projects` empty or omit `clientWork` to hide the section.
 
 ## Use real product visuals
 
-Use a real screenshot, recording, or animated preview for the `image` field.
+Use a real screenshot for the `image` field. For a recording, set the optional `previewVideo` to a self-hosted MP4 and use the screenshot as its poster. Preview playback is user controlled, silent, inline and not preloaded. `previewCaption` can label the recorded or illustrative view. Avoid third-party animated GIF dependencies.
 This is the proof of what the product actually looks like. Use the project's
 real logo in `logo`; the template will not invent one. When `artwork` is set,
 it appears as the illustrated cover of the project card. The `image` remains
@@ -115,3 +115,19 @@ of small tiles for a learning product. Keep it suggestive rather than literal.
 
 Avoid putting confidential customer information, access tokens, private data,
 or unreleased work into screenshots or image prompts.
+
+## Direct case study links
+
+Give each case study a unique project `id` and use the optional `caseStudy`
+object from the portfolio configuration. The card links to `#/work/<id>` on
+the same site. Dedicated pages remain compatible with GitHub Pages and
+other static subpath hosts. The existing card still opens the project detail
+dialog. Review the direct page, copy-link control and mobile layout before
+publishing.
+
+The existing Orchestrator and Learn Algo GIFs were converted from the
+portfolio's original recorded previews to small, silent MP4 files. The
+Orchestrator recording starts after sign-in and omits the account header;
+Learn Algo's recording omits the browser chrome. Posters are real public
+product screenshots. Test That's cover is its public homepage, not
+a capture of a user's authenticated test workspace.

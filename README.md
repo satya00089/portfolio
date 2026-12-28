@@ -19,7 +19,7 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 
 ## ✨ Features
 
-- **Interactive Portfolio**: Showcase your projects with modal views and detailed descriptions
+- **Interactive Portfolio**: Showcase your projects with case studies, interactive architecture flows, and directly shareable project pages
 - **Configurable Selected Work**: Choose how many projects to feature and arrange them by priority
 - **Dynamic Resume**: Interactive resume page with print functionality
 - **CLI Resume**: Terminal-style resume interface for a unique user experience
@@ -37,11 +37,12 @@ Use GitHub's **Use this template** button (or clone the repository), then:
 
 ```bash
 npm ci
-npm run init:portfolio -- --replace
+npm run init:portfolio -- --wizard
+# Or use the non-interactive starter: npm run init:portfolio -- --replace
 npm run dev
 ```
 
-The initialization command backs up the two existing configuration files and GitHub calendar in the ignored `.portfolio-backup/` directory, replaces the profile with an editable fictional starter and clears the old calendar, and switches assets to `public-template/`. Your new site will not serve the original author's portrait, résumé, screenshots or contact/AI services. It does not deploy anything.
+The guided wizard collects your public profile details, shows the generated configuration for confirmation, and offers to start a local preview. It never publishes. The non-interactive starter remains available for editing by hand. The initialization command backs up the two existing configuration files and GitHub calendar in the ignored `.portfolio-backup/` directory, replaces the profile with an editable fictional starter and clears the old calendar, and switches assets to `public-template/`. Your new site will not serve the original author's portrait, résumé, screenshots or contact/AI services. It does not deploy anything.
 
 ### Customize two files, not components
 
@@ -50,9 +51,9 @@ The initialization command backs up the two existing configuration files and Git
 | `src/config/siteSettings.json` | Your name, role, location/coordinates/time zone, hero text, career start month, GitHub username, favicon, PDF, URL, base path, asset folder, and optional Atlas/GitHub City sections |
 | `src/config/portfolioData.ts` | Your photo, email and social links, projects and covers, experience, education, certifications, skills |
 
-Place your own portrait (prefer a transparent PNG or WebP), project images, favicon and optional résumé PDF in `public-template/`, and reference their filenames in the configuration. The sample omits the original custom portrait mask; a new portrait does not need a custom SVG mask. Set `resumePdf` to an empty string to hide PDF links.
+Place your own portrait (prefer a transparent PNG or WebP), project images, favicon and optional résumé PDF in `public-template/`, and reference their filenames in the configuration. Add your own project and experience content before publishing. In each project, the optional `caseStudy` object supports `problem`, `role`, `decisions`, `outcome`, and an optional `architecture` with a caption and interactive steps. Keep the case study factual; omit the field entirely for ordinary project details. Use a unique, stable project `id` to generate its own shareable HashRouter URL (for example `/#/work/my-project` on a root domain, or `/your-repo/#/work/my-project` on GitHub Pages). This enables refresh and direct links without server-side route rewrites. Set `previewVideo` to a self-hosted silent recording if desired, keep `image` as its local poster, and provide `previewCaption` to identify recorded or illustrative content. Playback is user controlled. The sample omits the original custom portrait mask; a new portrait does not need a custom SVG mask. Set `resumePdf` to an empty string to hide PDF links.
 
-Set your public GitHub username in `siteSettings.json`, then run `npm run refresh:github`. The city displays only a matching username's snapshot; it never renders someone else's contributions. Leave it empty or set `features.githubCity` to false to hide it. Change `location.latitude` and `location.longitude` to move the map marker, or disable the Atlas. Update the ordered `projects` array and `projectDisplay.featuredCount` to choose Featured Work; add `cover` if you want an editorial browser-frame screenshot (see [Project artwork](docs/PROJECT_ARTWORK.md)).
+If you used the wizard, the Atlas starts disabled because the wizard does not guess geographic coordinates. To enable it, set the correct coordinates and time zone and turn on `features.atlas`. Set your public GitHub username in `siteSettings.json`, then run `npm run refresh:github`. The city displays only a matching username's snapshot; it never renders someone else's contributions. Leave it empty or set `features.githubCity` to false to hide it. Change `location.latitude` and `location.longitude` to move the map marker, or disable the Atlas. Update the ordered `projects` array and `projectDisplay.featuredCount` to choose Featured Work; add `cover` if you want an editorial browser-frame screenshot (see [Project artwork](docs/PROJECT_ARTWORK.md)).
 
 **Contact and CLI work without backend setup.** The local CLI reads your own résumé data. The contact form opens the visitor's email application if no mail API is supplied. If you operate compatible APIs, copy `.env.example` to `.env.local` and set `VITE_BACKEND_API_URL` and/or `VITE_MAIL_API_URL`. These are public browser-visible URLs. Never store credentials in Vite variables. The original demo endpoints are restricted in the client to the original published site; they are not passed to other templates.
 

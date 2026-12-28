@@ -8,7 +8,8 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { caseStudyPath } from "../lib/projectRoutes";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { useTheme } from "../context/ThemeContext";
 import { ContactForm } from "../components/ContactForm";
@@ -37,8 +38,7 @@ const nav = [
   ["contact", "Contact"],
 ].filter(([id]) => id !== "atlas" || site.features.atlas);
 
-function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
-  event.preventDefault();
+function scrollToSection(id: string, instant = false) {
   const target = document.getElementById(id);
   if (!target) return;
   target.focus({ preventScroll: true });
@@ -52,8 +52,13 @@ function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
     (header?.getBoundingClientRect().height ?? 0) - 24;
   window.scrollTo({
     top: Math.max(0, top),
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    behavior: instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
   });
+}
+
+function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  event.preventDefault();
+  scrollToSection(id);
 }
 
 function RollingWord({ first, second }: { first: string; second: string }) {
@@ -207,10 +212,12 @@ function EditorialHero() {
               <strong>{EXPERIENCE_YEARS}</strong>
               <span>Years in engineering</span>
             </div>
-            <div>
-              <strong>{site.hero.metricValue}</strong>
-              <span>{site.hero.metricLabel}</span>
-            </div>
+            {site.hero.metricValue && site.hero.metricLabel && (
+              <div>
+                <strong>{site.hero.metricValue}</strong>
+                <span>{site.hero.metricLabel}</span>
+              </div>
+            )}
             <div>
               <strong>{projects.length + clientProjects.length}</strong>
               <span>Featured builds</span>
@@ -241,6 +248,7 @@ function ProjectFeature({
   client?: boolean;
 }) {
   const hasCover = hasEditorialProjectCover(project);
+  const studyPath = caseStudyPath(project);
   const preview = project.image ?? project.artwork;
   return (
     <article className="ed-project ed-reveal">
@@ -281,9 +289,11 @@ function ProjectFeature({
           <p>{project.short ?? project.description}</p>
         </div>
         <div className="ed-project-actions">
-          <button type="button" className="ed-text-link" onClick={onOpen}>
-            Details <ArrowUpRight size={15} />
-          </button>
+          {studyPath ? (
+            <Link to={studyPath} className="ed-text-link" aria-label={`Read ${project.title} case study`}>Case study <ArrowUpRight size={15} /></Link>
+          ) : (
+            <button type="button" className="ed-text-link" onClick={onOpen}>Details <ArrowUpRight size={15} /></button>
+          )}
           {project.links?.find(
             (link) => link.label.toLowerCase() === "github",
           ) && (
@@ -439,6 +449,12 @@ function PortfolioContent() {
   const [active, setActive] = useState<string>("about");
   const { dark, toggle } = useTheme();
   const root = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  useEffect(() => {
+    if ((location.state as { scrollTo?: string } | null)?.scrollTo !== "projects") return;
+    const frame = requestAnimationFrame(() => scrollToSection("projects", true));
+    return () => cancelAnimationFrame(frame);
+  }, [location.key, location.state]);
   useEffect(() => {
     const observed = root.current?.querySelectorAll(".ed-reveal");
     if (

@@ -354,13 +354,32 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
   ],
   projectDisplay: {
-    featuredCount: 3,
+    featuredCount: 4,
     heading: "Selected works",
     intro: "A few product builds where complex ideas became useful",
   },
   projects: [
     {
       id: "diagramwise",
+      caseStudy: {
+        problem: "Architecture interviews and real system discussions need more than disconnected boxes: the reasoning behind a design must stay with the diagram.",
+        role: "Product design and full-stack development of the visual workspace and its engineering workflows.",
+        decisions: [
+          { title: "Editable architecture, not static images", detail: "Use a React Flow canvas with a component catalog, typed relationships and automatic layout to keep designs easy to revise." },
+          { title: "Learning as an iteration", detail: "Keep requirements, design decisions and assessment findings together so a learner can revise a solution instead of starting over." },
+          { title: "Import and sharing", detail: "Expose Mermaid and SQL import alongside editable ER models and explicit sharing options." },
+        ],
+        outcome: "A public workspace that supports architecture practice, editable diagrams, schema imports and structured feedback. Open the product to explore those capabilities.",
+        architecture: {
+          caption: "Simplified product flow; optional backend services depend on configuration.",
+          steps: [
+            { label: "Design intent", technology: "Problem guide / schema", detail: "Start from a practice problem, a blank canvas, or imported Mermaid or SQL." },
+            { label: "Visual editor", technology: "React · React Flow", detail: "Edit components, relationships, fields and notes on an interactive canvas." },
+            { label: "Design feedback", technology: "Assessment services", detail: "Review structured findings, revise the design, and retain the reasoning with the attempt." },
+            { label: "Save & share", technology: "Local / cloud", detail: "Use local autosave or authenticated persistence; publish or export only when appropriate." },
+          ],
+        },
+      },
       cover: editorialProjectCovers["diagramwise"],
       title: "Diagramwise",
       short: "A browser workspace for designing and sharing system architecture.",
@@ -381,12 +400,64 @@ export const PORTFOLIO_INFO: Portfolio = {
       ],
     },
     {
+      id: "test-that",
+      cover: editorialProjectCovers["test-that"],
+      title: "Test That",
+      short: "AI-assisted browser test automation with human review.",
+      description: "An automation-testing workspace that turns recorded browser actions into editable test drafts, lets a team review and approve them, and keeps suite runs and results together. Existing Reflect imports and GitHub integration help teams bring their workflows into one place.",
+      tags: ["Test automation", "Agentic AI", "React", "Python", "CI/CD"],
+      image: `${import.meta.env.BASE_URL}case-studies/test-that.webp`,
+      imageAlt: "Test That public landing page with the example checkout recording",
+      previewCaption: "Public product page · example workflow",
+      imageFit: "contain",
+      href: "https://test-that.next-zen.dev/",
+      isUnderDevelopment: true,
+      caseStudy: {
+        problem: "Teams need automated browser coverage without treating generated tests as a black box. Recording a workflow is useful only if people can inspect, maintain and trust the resulting test.",
+        role: "Product design and full-stack engineering for AI-assisted test authoring, review, execution and integrations.",
+        decisions: [
+          { title: "Record real browser actions", detail: "Turn visible interactions into a sequence of test steps rather than requiring everyone to start with code." },
+          { title: "AI drafts; the team decides", detail: "Keep generated automation inspectable and editable, with a review gate before approved tests are selected for runs." },
+          { title: "Connect tests to delivery", detail: "Keep run history, artifacts and suite results together, and support GitHub integration when configured." },
+        ],
+        outcome: "A deployed test-automation product with a public workflow demonstration. The product is evolving; the case study does not present unreleased import work as shipped.",
+        architecture: {
+          caption: "Simplified public workflow; not an internal deployment diagram.",
+          steps: [
+            { label: "Record", technology: "Browser actions", detail: "Capture the steps of a user workflow." },
+            { label: "Draft", technology: "AI test generation", detail: "Produce an editable test draft from the recorded actions." },
+            { label: "Review", technology: "Human approval", detail: "Inspect and refine the draft; validate it before approving." },
+            { label: "Run", technology: "Suite execution", detail: "Run approved tests and examine results and artifacts." },
+          ],
+        },
+      },
+    },
+    {
       id: "landing-zone-orchestrator",
+      caseStudy: {
+        problem: "Cloud landing zones require many interdependent configuration decisions; hand-authoring infrastructure code makes it harder to discover missing inputs.",
+        role: "Full-stack product development across the configuration experience and infrastructure automation.",
+        decisions: [
+          { title: "Configuration-first experience", detail: "Use resource forms and a graph-driven editor to make infrastructure relationships easier to understand." },
+          { title: "Separate the interface from provisioning logic", detail: "Send configuration and graph changes to the FastAPI backend rather than embedding cloud orchestration in the browser." },
+          { title: "Keep context with the work", detail: "Support notes and searchable documentation alongside the infrastructure authoring flow." },
+        ],
+        outcome: "A guided infrastructure authoring experience with Terraform generation and resource configuration. This product remains in development.",
+        architecture: {
+          caption: "Simplified authoring flow; this is not a claim about deployed workloads.",
+          steps: [
+            { label: "Cloud inputs", technology: "Resource forms", detail: "Capture networking and resource choices as structured configuration." },
+            { label: "Visual model", technology: "React · TypeScript", detail: "Represent resource dependencies in a graph-driven workspace." },
+            { label: "Orchestration", technology: "FastAPI", detail: "Send form and graph changes through the orchestration API." },
+            { label: "IaC output", technology: "Terraform", detail: "Generate configuration for review; the diagram does not imply automatic deployment." },
+          ],
+        },
+      },
       cover: editorialProjectCovers["landing-zone-orchestrator"],
       title: "Orchestrator",
       short: "A guided way to configure cloud foundations and generate Terraform.",
       description:
-        "A production-ready platform that transforms cloud infrastructure provisioning from manual IaC coding to an intuitive, form-driven workflow. Built with React, FastAPI, and MongoDB to generate validated Terraform templates for AWS, Azure, and GCP. Features include schema-driven form builder for VPC, Subnets, IAM, and networking resources, real-time Terraform code generation and validation, JWT-based authentication, MongoDB storage for projects and templates, and multi-cloud support.",
+        "A platform in development for transforming cloud infrastructure authoring from manual IaC coding to a guided workflow. Combines resource forms, graph-driven infrastructure editing, authentication and notes with a FastAPI orchestration backend and Terraform generation.",
       tags: [
         "Terraform",
         "IaC",
@@ -397,15 +468,16 @@ export const PORTFOLIO_INFO: Portfolio = {
         "Azure",
         "Full Stack",
       ],
-      image:
-        "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGtuYjY1emtsZmNjMXp1czdrdXR5bXE5ZDJheHVvZjY1azZxYnJieiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qzImRjQVb2OUI84mTt/giphy.gif",
-      imageAlt: "Landing Zone Orchestrator setup workflow preview",
+      image: `${import.meta.env.BASE_URL}case-studies/orchestrator.webp`,
+      imageAlt: "Orchestrator public landing page showing an event-driven AWS architecture",
+      previewVideo: `${import.meta.env.BASE_URL}case-studies/orchestrator-demo.mp4`,
+      previewCaption: "Recorded editor walkthrough · silent",
       artwork: `${import.meta.env.BASE_URL}artwork/landing-zone-watercolor.webp`,
       href: "https://orchestrator.next-zen.dev",
       links: [
         {
           label: "GitHub",
-          url: "https://github.com/satya00089/landing-zone-orchestrator-ui",
+          url: "https://github.com/orchestrator-iac/orchestrator-iac-ui",
           icon: "SiGithub",
         },
       ],
@@ -413,15 +485,35 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
     {
       id: "learn-algo",
+      caseStudy: {
+        problem: "Code examples alone make it difficult to see the intermediate decisions behind algorithms, especially sorting, trees and machine learning.",
+        role: "Product design and front-end engineering for interactive learning playgrounds.",
+        decisions: [
+          { title: "Separate algorithm state from rendering", detail: "Use dedicated DSA, ML and AI engine modules with playground hooks and visualizers." },
+          { title: "Make intermediate states visible", detail: "Let learners step through examples and observe how each operation changes the data." },
+          { title: "Connect practice and theory", detail: "Pair visual explanations with theory modals and syntax-highlighted examples, across desktop and mobile." },
+        ],
+        outcome: "An interactive learning site covering DSA, machine learning and AI playgrounds, with conceptual explanations and code examples.",
+        architecture: {
+          caption: "Simplified learning flow, from input to visual explanation.",
+          steps: [
+            { label: "Experiment", technology: "Playground UI", detail: "Choose an algorithm and work with its sample inputs." },
+            { label: "Compute", technology: "Algorithm engines", detail: "Dedicated algorithm modules produce the state used in the visualization." },
+            { label: "Visualize", technology: "React · Three.js", detail: "Render the changing data and help learners follow the algorithm step by step." },
+            { label: "Understand", technology: "Theory · code", detail: "Connect visual observations to conceptual and mathematical explanations." },
+          ],
+        },
+      },
       cover: editorialProjectCovers["learn-algo"],
       title: "Learn Algo",
       short: "Step through algorithms visually, one decision at a time.",
       description:
         "Interactive visualizations that transform abstract concepts into intuitive understanding. Watch sorting, searching, and ML algorithms execute step-by-step.",
       tags: ["Algorithms", "DSA", "ML", "AI", "Visualization", "Next.js"],
-      image:
-        "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXpqYWFhbnBraWt3ZXhvajZsdjg5andyMGZzY2VibGg3bXE0MWxwayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/2PuPWxuLV1FGyh03Ja/giphy.gif",
-      imageAlt: "Learn Algo visualizing an algorithm step by step",
+      image: `${import.meta.env.BASE_URL}case-studies/learn-algo.webp`,
+      imageAlt: "Learn Algo public landing page showing bubble-sort visualization",
+      previewVideo: `${import.meta.env.BASE_URL}case-studies/learn-algo-demo.mp4`,
+      previewCaption: "Recorded algorithm walkthrough · silent",
       artwork: `${import.meta.env.BASE_URL}artwork/learn-algo-watercolor.webp`,
       href: "https://www.learn-algo.com",
       links: [
@@ -440,6 +532,23 @@ export const PORTFOLIO_INFO: Portfolio = {
     projects: [
       {
         id: "vasantha-vijaya-dairy",
+        caseStudy: {
+          problem: "A neighbourhood shop needed an approachable online presence that customers could use without navigating a complex storefront.",
+          role: "Client website design and implementation.",
+          decisions: [
+            { title: "Local language first", detail: "Provide English and Telugu content for product and service discovery." },
+            { title: "Prioritize real customer actions", detail: "Place calling, directions and WhatsApp inquiries close to the shop information." },
+          ],
+          outcome: "A bilingual website showcasing the shop, its pickle-packing service and direct contact options.",
+          architecture: {
+            caption: "Customer journey, rather than a backend system diagram.",
+            steps: [
+              { label: "Discover", technology: "Bilingual homepage", detail: "Explore the shop in English or Telugu." },
+              { label: "Browse", technology: "Products · services", detail: "Learn what the shop offers and find practical information." },
+              { label: "Connect", technology: "Call · directions · WhatsApp", detail: "Choose a direct way to reach the business." },
+            ],
+          },
+        },
       cover: editorialProjectCovers["vasantha-vijaya-dairy"],
         title: "Vasantha Vijaya Dairy",
         short: "A welcoming online home for a neighbourhood shop.",

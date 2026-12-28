@@ -86,14 +86,25 @@ export type ProjectLink = {
   icon?: string; // optional icon name
 };
 
+export type CaseStudy = {
+  problem: string;
+  role: string;
+  decisions: { title: string; detail: string }[];
+  outcome: string;
+  architecture?: { caption: string; steps: { label: string; technology: string; detail: string }[] };
+};
+
 export type Project = {
   id?: string;
   title: string;
   short?: string; // concise card description
   description?: string; // longer description, markdown ok
+  caseStudy?: CaseStudy; // optional editorial case study, independent of card artwork
   tags?: string[]; // technologies / categories
   image?: string; // preview image path
   imageAlt?: string; // accessible description of the project preview
+  previewVideo?: string; // optional silent, user-controlled recording
+  previewCaption?: string;
   logo?: string; // optional authentic project logo URL/path
   artwork?: string; // optional Wabi-Sabi background artwork behind the preview
   imageFit?: "cover" | "contain";

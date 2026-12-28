@@ -22,9 +22,9 @@ export const PORTFOLIO_INFO: Portfolio = {
     contact: {
       location: site.location.label,
       website: site.url || undefined,
-      // Add your email and social links here.
-      // email: "hello@example.com",
-      socials: [],
+      email: site.contactEmail || undefined,
+      // Add your other social links here.
+      socials: site.githubUsername ? [{ label: "GitHub", url: `https://github.com/${site.githubUsername}`, icon: "SiGithub" }] : [],
     },
   },
   highlights: ["Build accessible and maintainable software"],
@@ -42,6 +42,20 @@ export const PORTFOLIO_INFO: Portfolio = {
       title: "Example project",
       short: "Replace this sample with one of your own builds.",
       description: "Explain the problem, the design decisions and the outcome.",
+      caseStudy: {
+        problem: "Describe a real problem the project solves.",
+        role: "Explain your own responsibilities.",
+        decisions: [{ title: "Key decision", detail: "Explain the trade-off and why you chose it." }],
+        outcome: "Describe the actual result without inventing metrics.",
+        architecture: {
+          caption: "Example only; replace these steps with your own project flow.",
+          steps: [
+            { label: "Input", technology: "UI", detail: "Describe the starting point." },
+            { label: "Process", technology: "Application logic", detail: "Explain how the input is handled." },
+            { label: "Output", technology: "Result", detail: "Describe what the user receives." },
+          ],
+        },
+      },
       tags: ["React", "TypeScript"],
       image: asset("example-project.svg"),
       imageAlt: "A schematic example project preview",
