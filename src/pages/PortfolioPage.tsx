@@ -52,21 +52,24 @@ function RollingWord({ first, second }: { first: string; second: string }) {
   useEffect(() => {
     const word = wordRef.current;
     if (!word) return;
+    const hero = word.closest<HTMLElement>(".ed-hero");
+    const runway = hero?.closest<HTMLElement>(".ed-hero-runway");
     const header = document.querySelector<HTMLElement>(".ed-header");
+    if (!hero || !runway) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
 
     function update() {
       frame = 0;
-      if (!word) return;
-      // Complete the roll before the sticky header can cover the headline.
-      const clearance =
-        word.getBoundingClientRect().top + window.scrollY -
-        (header?.getBoundingClientRect().height ?? 0);
-      const distance = Math.max(12, Math.min(64, clearance * 0.7));
-      const progress = reducedMotion.matches
+      if (!word || !hero || !runway) return;
+      // The normal document scroll drives the animation while the hero is sticky.
+      // Brief holds at both ends let visitors read each word before moving on.
+      const distance = runway.offsetHeight - hero.offsetHeight;
+      const scrolled = (header?.getBoundingClientRect().height ?? 0) -
+        runway.getBoundingClientRect().top;
+      const progress = reducedMotion.matches || distance <= 0
         ? 0
-        : Math.max(0, Math.min(1, window.scrollY / distance));
+        : Math.max(0, Math.min(1, (scrolled / distance - 0.10) / 0.75));
       word.style.setProperty("--roll-progress", String(progress));
       word.dataset.rollPhase = progress < 0.5 ? "engineer" : "portfolio";
     }
@@ -116,98 +119,100 @@ function EditorialHero() {
     <section
       id="about"
       tabIndex={-1}
-      className="ed-hero"
+      className="ed-hero-runway"
       aria-labelledby="ed-title"
     >
-      <div className="ed-hero-top">
-        <span>
-          <span className="ed-dot" /> BASED IN BENGALURU, INDIA
-        </span>
-        <span>INDEPENDENT BUILDER / FULL STACK</span>
-      </div>
-      <h1 id="ed-title" className="ed-sr">
-        {profile.name} — Full-stack engineer and product builder
-      </h1>
-      <RollingWord first="ENGINEER" second="PORTFOLIO" />
-      <div className="ed-hero-stage">
-        <div className="ed-hero-intro">
-          <span className="ed-index">01 / INTRODUCTION</span>
-          <h2>
-            I build things
-            <br />
-            that <em>work.</em>
-          </h2>
-          <p>
-            From the first pixel to the last mile of infrastructure. I build
-            enterprise platforms, AI agents, and useful products.
-          </p>
-          <a
-            className="ed-pill ed-primary"
-            href="#projects"
-            onClick={(e) => jump(e, "projects")}
-          >
-            Explore my work <ArrowDown size={16} />
-          </a>
-        </div>
-        <div className="ed-portrait">
-          <div className="ed-portrait-grid" aria-hidden="true" />
-          {photo?.endsWith("profile1.jpg") ? (
-            <svg
-              className="ed-portrait-cutout"
-              viewBox="345 260 680 1090"
-              role="img"
-              aria-label={profile.name}
-            >
-              <defs>
-                <filter id="ed-profile-edge" x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
-                  <feMorphology operator="erode" radius="1.8" />
-                  <feGaussianBlur stdDeviation="0.9" />
-                </filter>
-                <mask id="ed-profile-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1367" height="1512" style={{ maskType: "alpha" }}>
-                  <path
-                    fill="white"
-                    filter="url(#ed-profile-edge)"
-                    d="M 579,344 C 582,334 591,328 606,323 C 625,315 645,304 666,300 C 693,294 719,298 741,302 C 766,308 789,322 800,338 L 810,348 L 808,355 L 806,361 C 815,381 815,412 810,440 C 808,471 795,502 780,529 L 780,556 C 790,565 798,580 805,591 C 820,605 839,614 855,624 C 881,638 908,651 928,669 C 947,687 956,716 959,746 C 963,791 959,832 961,876 C 963,926 957,969 946,998 C 935,1026 911,1047 887,1057 L 883,1180 C 882,1225 897,1266 897,1305 L 895,1370 L 450,1370 L 459,1311 C 468,1280 478,1228 483,1183 C 490,1128 494,1075 498,1030 C 481,1024 464,1015 453,1001 C 438,988 434,964 435,936 C 436,908 440,879 442,853 L 449,790 C 452,754 461,717 475,684 C 487,656 508,640 534,626 L 574,608 C 587,602 599,595 602,589 C 595,576 590,566 593,553 L 589,536 L 590,520 L 587,515 L 590,506 L 597,495 L 587,489 L 586,483 C 590,476 595,469 598,461 C 600,453 597,445 594,436 C 591,426 596,411 600,397 L 606,377 C 610,369 608,362 603,357 C 593,355 582,351 579,344 Z"
-                  />
-                </mask>
-              </defs>
-              <image
-                href={photo}
-                width="1367"
-                height="1512"
-                mask="url(#ed-profile-silhouette)"
-              />
-            </svg>
-          ) : (
-            photo && <img src={photo} alt={profile.name} fetchPriority="high" />
-          )}
-          <span className="ed-portrait-caption">
-            <span className="ed-dot" /> SATYA SUBUDHI <span> / </span> ENGINEER
+      <div className="ed-hero">
+        <div className="ed-hero-top">
+          <span>
+            <span className="ed-dot" /> BASED IN BENGALURU, INDIA
           </span>
-          <span className="ed-portrait-label">FIG. 01</span>
+          <span>INDEPENDENT BUILDER / FULL STACK</span>
         </div>
-        <div className="ed-hero-proof">
-          <span className="ed-index">AT A GLANCE</span>
-          <div>
-            <strong>{EXPERIENCE_YEARS}</strong>
-            <span>Years in engineering</span>
+        <h1 id="ed-title" className="ed-sr">
+          {profile.name} — Full-stack engineer and product builder
+        </h1>
+        <RollingWord first="ENGINEER" second="PORTFOLIO" />
+        <div className="ed-hero-stage">
+          <div className="ed-hero-intro">
+            <span className="ed-index">01 / INTRODUCTION</span>
+            <h2>
+              I build things
+              <br />
+              that <em>work.</em>
+            </h2>
+            <p>
+              From the first pixel to the last mile of infrastructure. I build
+              enterprise platforms, AI agents, and useful products.
+            </p>
+            <a
+              className="ed-pill ed-primary"
+              href="#projects"
+              onClick={(e) => jump(e, "projects")}
+            >
+              Explore my work <ArrowDown size={16} />
+            </a>
           </div>
-          <div>
-            <strong>2</strong>
-            <span>Cloud ecosystems</span>
+          <div className="ed-portrait">
+            <div className="ed-portrait-grid" aria-hidden="true" />
+            {photo?.endsWith("profile1.jpg") ? (
+              <svg
+                className="ed-portrait-cutout"
+                viewBox="345 260 680 1090"
+                role="img"
+                aria-label={profile.name}
+              >
+                <defs>
+                  <filter id="ed-profile-edge" x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
+                    <feMorphology operator="erode" radius="1.8" />
+                    <feGaussianBlur stdDeviation="0.9" />
+                  </filter>
+                  <mask id="ed-profile-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1367" height="1512" style={{ maskType: "alpha" }}>
+                    <path
+                      fill="white"
+                      filter="url(#ed-profile-edge)"
+                      d="M 579,344 C 582,334 591,328 606,323 C 625,315 645,304 666,300 C 693,294 719,298 741,302 C 766,308 789,322 800,338 L 810,348 L 808,355 L 806,361 C 815,381 815,412 810,440 C 808,471 795,502 780,529 L 780,556 C 790,565 798,580 805,591 C 820,605 839,614 855,624 C 881,638 908,651 928,669 C 947,687 956,716 959,746 C 963,791 959,832 961,876 C 963,926 957,969 946,998 C 935,1026 911,1047 887,1057 L 883,1180 C 882,1225 897,1266 897,1305 L 895,1370 L 450,1370 L 459,1311 C 468,1280 478,1228 483,1183 C 490,1128 494,1075 498,1030 C 481,1024 464,1015 453,1001 C 438,988 434,964 435,936 C 436,908 440,879 442,853 L 449,790 C 452,754 461,717 475,684 C 487,656 508,640 534,626 L 574,608 C 587,602 599,595 602,589 C 595,576 590,566 593,553 L 589,536 L 590,520 L 587,515 L 590,506 L 597,495 L 587,489 L 586,483 C 590,476 595,469 598,461 C 600,453 597,445 594,436 C 591,426 596,411 600,397 L 606,377 C 610,369 608,362 603,357 C 593,355 582,351 579,344 Z"
+                    />
+                  </mask>
+                </defs>
+                <image
+                  href={photo}
+                  width="1367"
+                  height="1512"
+                  mask="url(#ed-profile-silhouette)"
+                />
+              </svg>
+            ) : (
+              photo && <img src={photo} alt={profile.name} fetchPriority="high" />
+            )}
+            <span className="ed-portrait-caption">
+              <span className="ed-dot" /> SATYA SUBUDHI <span> / </span> ENGINEER
+            </span>
+            <span className="ed-portrait-label">FIG. 01</span>
           </div>
-          <div>
-            <strong>{projects.length + clientProjects.length}</strong>
-            <span>Featured builds</span>
+          <div className="ed-hero-proof">
+            <span className="ed-index">AT A GLANCE</span>
+            <div>
+              <strong>{EXPERIENCE_YEARS}</strong>
+              <span>Years in engineering</span>
+            </div>
+            <div>
+              <strong>2</strong>
+              <span>Cloud ecosystems</span>
+            </div>
+            <div>
+              <strong>{projects.length + clientProjects.length}</strong>
+              <span>Featured builds</span>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="ed-hero-bottom">
-        <span>REACT / PYTHON / AI / CLOUD</span>
-        <span className="ed-scroll-label">
-          SCROLL TO EXPLORE <ArrowDown size={13} />
-        </span>
-        <span>PORTFOLIO / 01</span>
+        <div className="ed-hero-bottom">
+          <span>REACT / PYTHON / AI / CLOUD</span>
+          <span className="ed-scroll-label">
+            SCROLL TO EXPLORE <ArrowDown size={13} />
+          </span>
+          <span>PORTFOLIO / 01</span>
+        </div>
       </div>
     </section>
   );
