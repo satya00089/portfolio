@@ -63,11 +63,9 @@ Set your public GitHub username in `siteSettings.json`, then run `npm run refres
 - For hosts outside GitHub, build command: `npm run build`; output directory: `dist`. Set public endpoint variables only if you operate those services.
 - Run `npm run build` and `npm run lint` locally before publishing.
 
-## ☁️ One-click Deploy
+## ☁️ Deploy your customized repository
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/satya00089/portfolio)
-
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/satya00089/portfolio)
+After initialization and personalization, import your own repository into Vercel or Netlify and use the Vite build settings above. Do not deploy a direct copy of the demo before updating your profile.
 
 ## 🛠️ Tech Stack
 
