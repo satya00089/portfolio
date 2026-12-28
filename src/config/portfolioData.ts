@@ -361,6 +361,25 @@ export const PORTFOLIO_INFO: Portfolio = {
   projects: [
     {
       id: "diagramwise",
+      caseStudy: {
+        problem: "Architecture interviews and real system discussions need more than disconnected boxes: the reasoning behind a design must stay with the diagram.",
+        role: "Product design and full-stack development of the visual workspace and its engineering workflows.",
+        decisions: [
+          { title: "Editable architecture, not static images", detail: "Use a React Flow canvas with a component catalog, typed relationships and automatic layout to keep designs easy to revise." },
+          { title: "Learning as an iteration", detail: "Keep requirements, design decisions and assessment findings together so a learner can revise a solution instead of starting over." },
+          { title: "Import and sharing", detail: "Expose Mermaid and SQL import alongside editable ER models and explicit sharing options." },
+        ],
+        outcome: "A public workspace that supports architecture practice, editable diagrams, schema imports and structured feedback. Open the product to explore those capabilities.",
+        architecture: {
+          caption: "Simplified product flow; optional backend services depend on configuration.",
+          steps: [
+            { label: "Design intent", technology: "Problem guide / schema", detail: "Start from a practice problem, a blank canvas, or imported Mermaid or SQL." },
+            { label: "Visual editor", technology: "React · React Flow", detail: "Edit components, relationships, fields and notes on an interactive canvas." },
+            { label: "Design feedback", technology: "Assessment services", detail: "Review structured findings, revise the design, and retain the reasoning with the attempt." },
+            { label: "Save & share", technology: "Local / cloud", detail: "Use local autosave or authenticated persistence; publish or export only when appropriate." },
+          ],
+        },
+      },
       cover: editorialProjectCovers["diagramwise"],
       title: "Diagramwise",
       short: "A browser workspace for designing and sharing system architecture.",
@@ -382,11 +401,30 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
     {
       id: "landing-zone-orchestrator",
+      caseStudy: {
+        problem: "Cloud landing zones require many interdependent configuration decisions; hand-authoring infrastructure code makes it harder to discover missing inputs.",
+        role: "Full-stack product development across the configuration experience and infrastructure automation.",
+        decisions: [
+          { title: "Configuration-first experience", detail: "Use resource forms and a graph-driven editor to make infrastructure relationships easier to understand." },
+          { title: "Separate the interface from provisioning logic", detail: "Send configuration and graph changes to the FastAPI backend rather than embedding cloud orchestration in the browser." },
+          { title: "Keep context with the work", detail: "Support notes and searchable documentation alongside the infrastructure authoring flow." },
+        ],
+        outcome: "A guided infrastructure authoring experience with Terraform generation and resource configuration. This product remains in development.",
+        architecture: {
+          caption: "Simplified authoring flow; this is not a claim about deployed workloads.",
+          steps: [
+            { label: "Cloud inputs", technology: "Resource forms", detail: "Capture networking and resource choices as structured configuration." },
+            { label: "Visual model", technology: "React · TypeScript", detail: "Represent resource dependencies in a graph-driven workspace." },
+            { label: "Orchestration", technology: "FastAPI", detail: "Send form and graph changes through the orchestration API." },
+            { label: "IaC output", technology: "Terraform", detail: "Generate configuration for review; the diagram does not imply automatic deployment." },
+          ],
+        },
+      },
       cover: editorialProjectCovers["landing-zone-orchestrator"],
       title: "Orchestrator",
       short: "A guided way to configure cloud foundations and generate Terraform.",
       description:
-        "A production-ready platform that transforms cloud infrastructure provisioning from manual IaC coding to an intuitive, form-driven workflow. Built with React, FastAPI, and MongoDB to generate validated Terraform templates for AWS, Azure, and GCP. Features include schema-driven form builder for VPC, Subnets, IAM, and networking resources, real-time Terraform code generation and validation, JWT-based authentication, MongoDB storage for projects and templates, and multi-cloud support.",
+        "A platform in development for transforming cloud infrastructure authoring from manual IaC coding to a guided workflow. Combines resource forms, graph-driven infrastructure editing, authentication and notes with a FastAPI orchestration backend and Terraform generation.",
       tags: [
         "Terraform",
         "IaC",
@@ -405,7 +443,7 @@ export const PORTFOLIO_INFO: Portfolio = {
       links: [
         {
           label: "GitHub",
-          url: "https://github.com/satya00089/landing-zone-orchestrator-ui",
+          url: "https://github.com/orchestrator-iac/orchestrator-iac-ui",
           icon: "SiGithub",
         },
       ],
@@ -413,6 +451,25 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
     {
       id: "learn-algo",
+      caseStudy: {
+        problem: "Code examples alone make it difficult to see the intermediate decisions behind algorithms, especially sorting, trees and machine learning.",
+        role: "Product design and front-end engineering for interactive learning playgrounds.",
+        decisions: [
+          { title: "Separate algorithm state from rendering", detail: "Use dedicated DSA, ML and AI engine modules with playground hooks and visualizers." },
+          { title: "Make intermediate states visible", detail: "Let learners step through examples and observe how each operation changes the data." },
+          { title: "Connect practice and theory", detail: "Pair visual explanations with theory modals and syntax-highlighted examples, across desktop and mobile." },
+        ],
+        outcome: "An interactive learning site covering DSA, machine learning and AI playgrounds, with conceptual explanations and code examples.",
+        architecture: {
+          caption: "Simplified learning flow, from input to visual explanation.",
+          steps: [
+            { label: "Experiment", technology: "Playground UI", detail: "Choose an algorithm and work with its sample inputs." },
+            { label: "Compute", technology: "Algorithm engines", detail: "Dedicated algorithm modules produce the state used in the visualization." },
+            { label: "Visualize", technology: "React · Three.js", detail: "Render the changing data and help learners follow the algorithm step by step." },
+            { label: "Understand", technology: "Theory · code", detail: "Connect visual observations to conceptual and mathematical explanations." },
+          ],
+        },
+      },
       cover: editorialProjectCovers["learn-algo"],
       title: "Learn Algo",
       short: "Step through algorithms visually, one decision at a time.",
@@ -440,6 +497,23 @@ export const PORTFOLIO_INFO: Portfolio = {
     projects: [
       {
         id: "vasantha-vijaya-dairy",
+        caseStudy: {
+          problem: "A neighbourhood shop needed an approachable online presence that customers could use without navigating a complex storefront.",
+          role: "Client website design and implementation.",
+          decisions: [
+            { title: "Local language first", detail: "Provide English and Telugu content for product and service discovery." },
+            { title: "Prioritize real customer actions", detail: "Place calling, directions and WhatsApp inquiries close to the shop information." },
+          ],
+          outcome: "A bilingual website showcasing the shop, its pickle-packing service and direct contact options.",
+          architecture: {
+            caption: "Customer journey, rather than a backend system diagram.",
+            steps: [
+              { label: "Discover", technology: "Bilingual homepage", detail: "Explore the shop in English or Telugu." },
+              { label: "Browse", technology: "Products · services", detail: "Learn what the shop offers and find practical information." },
+              { label: "Connect", technology: "Call · directions · WhatsApp", detail: "Choose a direct way to reach the business." },
+            ],
+          },
+        },
       cover: editorialProjectCovers["vasantha-vijaya-dairy"],
         title: "Vasantha Vijaya Dairy",
         short: "A welcoming online home for a neighbourhood shop.",

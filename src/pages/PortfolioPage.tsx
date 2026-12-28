@@ -207,10 +207,12 @@ function EditorialHero() {
               <strong>{EXPERIENCE_YEARS}</strong>
               <span>Years in engineering</span>
             </div>
-            <div>
-              <strong>{site.hero.metricValue}</strong>
-              <span>{site.hero.metricLabel}</span>
-            </div>
+            {site.hero.metricValue && site.hero.metricLabel && (
+              <div>
+                <strong>{site.hero.metricValue}</strong>
+                <span>{site.hero.metricLabel}</span>
+              </div>
+            )}
             <div>
               <strong>{projects.length + clientProjects.length}</strong>
               <span>Featured builds</span>
@@ -282,7 +284,7 @@ function ProjectFeature({
         </div>
         <div className="ed-project-actions">
           <button type="button" className="ed-text-link" onClick={onOpen}>
-            Details <ArrowUpRight size={15} />
+            {project.caseStudy ? "Case study" : "Details"} <ArrowUpRight size={15} />
           </button>
           {project.links?.find(
             (link) => link.label.toLowerCase() === "github",

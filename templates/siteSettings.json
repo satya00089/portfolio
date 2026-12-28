@@ -1,7 +1,7 @@
 {
   "name": "Alex Morgan",
   "title": "Software Engineer",
-  "headline": "Web applications \u00b7 APIs \u00b7 Design",
+  "headline": "Web applications · APIs · Design",
   "description": "Alex Morgan's software engineering portfolio.",
   "url": "",
   "basePath": "/",
@@ -48,5 +48,6 @@
     "ragApiUrl": "",
     "mailApiUrl": ""
   },
-  "assetDirectory": "public-template"
+  "assetDirectory": "public-template",
+  "contactEmail": ""
 }

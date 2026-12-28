@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
 import { portfolioIcon } from "../lib/portfolioIcons";
 import remarkGfm from "remark-gfm";
+import { ProjectCaseStudy } from "./ProjectCaseStudy";
 import type { Project } from "../types/portfolio";
 import "github-markdown-css/github-markdown-light.css";
 
@@ -87,7 +88,7 @@ export const ProjectModal: React.FC<{
                 <img src={project.image} alt={project.imageAlt ?? `${project.title} preview`} className={project.imageFit === "contain" ? "is-contained" : undefined} />
               </div>
             )}
-            {project.description && <p className="project-dialog__description">{project.description}</p>}
+            {(project.caseStudy ? project.short ?? project.description : project.description) && <p className="project-dialog__description">{project.caseStudy ? project.short ?? project.description : project.description}</p>}
             {(project.href || Boolean(project.links?.length)) && (
               <div className="project-dialog__links">
                 {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">Visit project <ArrowUpRight size={14} aria-hidden="true" /></a>}
@@ -98,6 +99,8 @@ export const ProjectModal: React.FC<{
               </div>
             )}
             {Boolean(project.tags?.length) && <div className="project-dialog__tags" aria-label="Technologies">{project.tags?.map((tag) => <span key={tag}>{tag}</span>)}</div>}
+            {project.caseStudy && <ProjectCaseStudy key={project.id ?? project.title} study={project.caseStudy} />}
+            {project.caseStudy && project.description && project.description !== project.short && <details className="project-dialog__readme"><summary>More about the project <span aria-hidden="true">＋</span></summary><p className="project-dialog__description">{project.description}</p></details>}
             {readme && (
               <details className="project-dialog__readme">
                 <summary>Read project README <span aria-hidden="true">＋</span></summary>
