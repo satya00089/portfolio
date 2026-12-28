@@ -1873,8 +1873,8 @@ body:has(.ed-portfolio) .project-dialog__playground a {
   color: var(--case-ink);
 }
 .project-case__kicker { margin: 0 0 8px; color: var(--case-muted); font-size: .69rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
-.project-case h3 { margin: 0 0 22px; font-size: clamp(1.55rem, 3.2vw, 2.6rem); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; }
-.project-case h4 { margin: 0 0 8px; font-size: .95rem; font-weight: 700; }
+.project-case__heading { margin: 0 0 22px; font-size: clamp(1.55rem, 3.2vw, 2.6rem); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; }
+.project-case__subheading { margin: 0 0 8px; font-size: .95rem; font-weight: 700; }
 .project-case p:not(.project-case__kicker) { margin: 0; color: var(--case-muted); font-size: .9rem; line-height: 1.65; overflow-wrap: anywhere; }
 .project-case__brief { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
 .project-case__architecture { padding: 20px; margin: 26px 0; border: 1px solid var(--case-line); border-radius: 8px; }
@@ -1908,4 +1908,46 @@ body:has(.ed-portfolio) .project-dialog__playground a {
   .project-case__arrow-right { display: none; }
   .project-case__arrow-down { display: block; }
   .project-case__step-detail { min-height: 0; }
+}
+
+/* Project media: local poster loads first, playback only on explicit request. */
+.project-media { margin: 0; border: 1px solid var(--dialog-line, var(--line, #cdcec7)); overflow: hidden; border-radius: 8px; background: var(--dialog-paper, var(--paper, #f3f2ee)); }
+.project-media img, .project-media video { display: block; width: 100%; height: auto; max-height: min(62vh, 680px); object-fit: contain; }
+.project-media video { aspect-ratio: 16/9; background: #171817; color-scheme: dark; }
+.project-media figcaption { font-size: .72rem; line-height: 1.4; color: var(--dialog-muted, var(--muted, #656661)); padding: 9px 12px; border-top: 1px solid var(--dialog-line, var(--line, #cdcec7)); }
+.project-dialog .project-media img, .project-dialog .project-media video { max-height: 330px; }
+@media (max-width: 620px) { .project-dialog .project-media img, .project-dialog .project-media video { max-height: 230px; } }
+
+/* Standalone shareable case studies keep the portfolio's editorial palette. */
+.ed-case-content { width: min(920px, calc(100% - 64px)); margin: 0 auto; padding-block: clamp(35px, 5vw, 64px) 70px; }
+.ed-case-intro { padding-bottom: 32px; }
+.ed-case-intro h1 { font-size: clamp(48px, 9vw, 110px); font-weight: 800; line-height: .95; margin: 16px 0; letter-spacing: -.075em; overflow-wrap: anywhere; }
+.ed-case-intro h1 span { color: var(--hot); }
+/* The noninteractive heading receives programmatic focus for route changes. */
+.ed-case-intro h1:focus { outline: none; }
+.ed-case-intro > p { font-size: clamp(17px, 2.4vw, 24px); line-height: 1.45; color: var(--muted); max-width: 670px; margin: 0 0 20px; }
+.ed-case-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.ed-case-actions .ed-primary { color: var(--paper); background: var(--ink); }
+.ed-case-share { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.ed-case-share:empty { display: none; }
+.ed-case-share label { display: grid; gap: 5px; max-width: 540px; }
+.ed-case-share input { width: 100%; padding: 9px; background: var(--tile); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.ed-case-page .project-case { --case-line: var(--line); --case-ink: var(--ink); --case-muted: var(--muted); --case-accent: var(--hot); margin-top: 46px; padding-top: 36px; }
+.ed-case-page .project-case__heading { font-size: clamp(30px, 5vw, 56px); }
+.ed-case-page .project-case__subheading { font-size: 1.05rem; }
+.ed-case-page .project-case p:not(.project-case__kicker,.project-case__note) { font-size: 1rem; }
+.ed-case-page .project-case__architecture { padding: clamp(16px, 3vw, 30px); }
+.ed-case-page .project-case__steps button { padding: 14px; }
+.ed-case-page .project-case__steps strong { font-size: .95rem; }
+.ed-case-page .project-case__steps small { font-size: .76rem; }
+.ed-case-page .project-case__decisions li { padding-block: 18px; }
+.ed-case-more { margin-top: 35px; border-top: 1px solid var(--line); padding-top: 22px; color: var(--muted); line-height: 1.7; }
+.ed-case-more h2 { font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.ed-case-navigation { margin-top: 35px; }
+.ed-case-footer { text-align: center; color: var(--muted) !important; font-size: 12px; }
+@media (max-width: 620px) {
+  .ed-case-content { width: calc(100% - 36px); padding-block: 35px 45px; }
+  .ed-case-intro h1 { font-size: clamp(43px, 12vw, 72px); }
+  .ed-case-actions { gap: 12px; }
+  .ed-case-page .project-case { margin-top: 30px; padding-top: 25px; }
 }

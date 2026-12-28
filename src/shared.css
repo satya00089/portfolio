@@ -205,7 +205,7 @@ button:focus-visible,
 /* CLI remains a small side path, styled like a working notebook. */
 .cli-backdrop {
   z-index: 105;
-  background: rgb(39 40 33 / 38%);
+  background: rgb(24 25 23 / 48%);
 }
 
 .cli-backdrop--minimized {
@@ -214,6 +214,15 @@ button:focus-visible,
 }
 
 .cli-positioner {
+  --cli-paper: var(--paper, #f3f2ee);
+  --cli-surface: var(--tile, #e7e7e2);
+  --cli-ink: var(--ink, #171817);
+  --cli-line: var(--line, #cdcec7);
+  --cli-muted: var(--muted, #656661);
+  --cli-accent: #ad3828;
+  --text: var(--cli-ink);
+  --brand: var(--cli-accent);
+  color-scheme: light;
   position: fixed;
   z-index: 110;
   bottom: 1rem;
@@ -222,6 +231,8 @@ button:focus-visible,
   max-width: 64rem;
   transform: translateX(-50%);
 }
+
+.dark .cli-positioner { --cli-accent: #ff765d; color-scheme: dark; }
 
 .cli-positioner--fullscreen {
   inset: 0 !important;
@@ -247,9 +258,9 @@ button:focus-visible,
   height: 420px;
   overflow: hidden;
   color: var(--text);
-  border: 1px solid #bdb7a9;
+  border: 1px solid var(--cli-line);
   border-radius: 4px 7px 5px 8px;
-  background: #faf8f1;
+  background: var(--cli-paper);
   box-shadow: 0 20px 70px rgb(38 38 31 / 20%);
 }
 
@@ -268,8 +279,8 @@ button:focus-visible,
 
 .cli-titlebar {
   min-height: 52px;
-  border-bottom: 1px solid #d2cdbc;
-  background: #eee9dd;
+  border-bottom: 1px solid var(--cli-line);
+  background: var(--cli-surface);
 }
 
 .cli-window--minimized .cli-titlebar,
@@ -288,84 +299,84 @@ button:focus-visible,
   width: 23px;
   height: 23px;
   place-items: center;
-  color: #62665b;
-  border: 1px solid #bab6a8;
+  color: var(--cli-ink);
+  border: 1px solid var(--cli-line);
   border-radius: 50%;
-  background: #f7f4eb;
+  background: var(--cli-paper);
   font: 500 13px/1 ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
 }
 
 .cli-window-control--close {
-  color: #885f50;
+  color: var(--cli-accent);
 }
 
 .cli-window-control--minimize {
-  color: #817247;
+  color: var(--cli-muted);
 }
 
 .cli-window-control--fullscreen {
-  color: #5c7050;
+  color: var(--cli-ink);
 }
 
 .cli-title-chip {
-  color: #59664c;
-  border-bottom: 1px solid #c3c6b6;
+  color: var(--cli-accent);
+  border-bottom: 1px solid var(--cli-line);
   letter-spacing: .08em;
 }
 
 .cli-title-path,
 .cli-title-actions {
-  color: #77796c;
+  color: var(--cli-muted);
 }
 
 .cli-keycap {
   padding-inline: 4px;
-  border: 1px solid #c9c3b5;
+  border: 1px solid var(--cli-line);
   border-radius: 3px;
-  background: #faf8f1;
+  background: var(--cli-paper);
 }
 
 .cli-clear {
-  color: #62665b;
-  border: 1px solid #c9c3b5;
+  color: var(--cli-ink);
+  border: 1px solid var(--cli-line);
   border-radius: 3px;
   background: transparent;
   cursor: pointer;
 }
 
 .cli-clear:hover {
-  background: #e8e3d8;
+  background: var(--cli-surface);
 }
 
 .cli-output {
   min-height: 0;
-  color: #45483f;
-  background: #faf8f1;
+  color: var(--cli-ink);
+  background: var(--cli-paper);
   line-height: 1.7;
 }
 
 .cli-input-row {
   min-height: 62px;
-  border-top: 1px solid #d2cdbc;
-  background: #f2eee4;
+  border-top: 1px solid var(--cli-line);
+  background: var(--cli-surface);
 }
 
 .cli-command-input {
   min-width: 0;
   padding: 9px 11px;
   color: var(--text);
-  border: 1px solid #c9c3b5;
+  border: 1px solid var(--cli-line);
   border-radius: 3px;
-  background: #faf8f1;
+  background: var(--cli-paper);
 }
 
 .cli-run {
   padding: 8px 14px;
-  color: #fffdf7;
+  color: var(--cli-paper);
   border: 0;
   border-radius: 4px 13px 4px 11px;
-  background: var(--brand);
+  background: var(--cli-ink);
   cursor: pointer;
 }
 
@@ -373,6 +384,11 @@ button:focus-visible,
   opacity: .55;
   cursor: wait;
 }
+
+.cli-command-input::placeholder { color: var(--cli-muted); opacity: 1; }
+.cli-command-input:focus-visible { outline: 2px solid var(--cli-accent); outline-offset: 2px; }
+.cli-title-label { min-width: 0; }
+.cli-title-chip, .cli-title-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 footer {
   padding: 22px 0 !important;
@@ -440,7 +456,7 @@ footer svg {
 
   .cli-positioner--minimized .cli-window {
     height: 48px;
-    border: 1px solid #bdb7a9;
+    border: 1px solid var(--cli-line);
     border-radius: 4px;
     box-shadow: 0 10px 28px rgb(38 38 31 / 16%);
   }

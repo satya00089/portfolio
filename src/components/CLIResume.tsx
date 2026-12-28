@@ -521,7 +521,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
 
               <div className="cli-title-label ml-3 flex items-center gap-2">
                 <div className="cli-title-chip text-xs font-bold px-2 py-0.5">
-                  SATYA / CLI
+                  {resumeData.personal.name.trim().split(/\s+/)[0]?.toUpperCase() || "PORTFOLIO"} / CLI
                 </div>
                 <div className="cli-title-path text-xs ml-2">
                   bash —{" "}
@@ -583,8 +583,8 @@ export default function CLIResume({ open = false, onClose }: Props) {
                   $
                 </div>
                 <div className="truncate">
-                  terminal — minimized. Use the yellow square to restore or the
-                  red square to close.
+                  terminal — minimized. Use the minimize control to restore or the
+                  close control to exit.
                 </div>
               </div>
             )}

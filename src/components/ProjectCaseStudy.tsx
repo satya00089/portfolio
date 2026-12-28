@@ -2,22 +2,24 @@ import { useState } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { CaseStudy } from "../types/portfolio";
 
-export function ProjectCaseStudy({ study }: { study: CaseStudy }) {
+export function ProjectCaseStudy({ study, standalone = false }: { study: CaseStudy; standalone?: boolean }) {
+  const Heading = standalone ? "h2" : "h3";
+  const Subheading = standalone ? "h3" : "h4";
   const [active, setActive] = useState(0);
   const architecture = study.architecture;
   const step = architecture?.steps[active];
   return (
     <section className="project-case" aria-labelledby="project-case-heading">
       <p className="project-case__kicker">Behind the build</p>
-      <h3 id="project-case-heading">From problem to product.</h3>
+      <Heading id="project-case-heading" className="project-case__heading">From problem to product.</Heading>
       <div className="project-case__brief">
-        <div><h4>The challenge</h4><p>{study.problem}</p></div>
-        <div><h4>My role</h4><p>{study.role}</p></div>
+        <div><Subheading className="project-case__subheading">The challenge</Subheading><p>{study.problem}</p></div>
+        <div><Subheading className="project-case__subheading">My role</Subheading><p>{study.role}</p></div>
       </div>
       {architecture && step && (
         <section className="project-case__architecture" aria-labelledby="architecture-heading">
           <div className="project-case__arch-heading">
-            <div><p className="project-case__kicker">How it works</p><h4 id="architecture-heading">System at a glance</h4></div>
+            <div><p className="project-case__kicker">How it works</p><Subheading id="architecture-heading" className="project-case__subheading">System at a glance</Subheading></div>
             <span>SELECT A STEP</span>
           </div>
           <ol className="project-case__steps" aria-label="Architecture flow">
@@ -37,10 +39,10 @@ export function ProjectCaseStudy({ study }: { study: CaseStudy }) {
         </section>
       )}
       <div className="project-case__decisions">
-        <h4>Design decisions</h4>
+        <Subheading className="project-case__subheading">Design decisions</Subheading>
         <ol>{study.decisions.map((decision, index) => <li key={decision.title}><span aria-hidden="true">0{index + 1}</span><div><strong>{decision.title}</strong><p>{decision.detail}</p></div></li>)}</ol>
       </div>
-      <div className="project-case__outcome"><h4>What it delivers</h4><p>{study.outcome}</p></div>
+      <div className="project-case__outcome"><Subheading className="project-case__subheading">What it delivers</Subheading><p>{study.outcome}</p></div>
     </section>
   );
 }

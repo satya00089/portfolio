@@ -354,7 +354,7 @@ export const PORTFOLIO_INFO: Portfolio = {
     },
   ],
   projectDisplay: {
-    featuredCount: 3,
+    featuredCount: 4,
     heading: "Selected works",
     intro: "A few product builds where complex ideas became useful",
   },
@@ -400,6 +400,39 @@ export const PORTFOLIO_INFO: Portfolio = {
       ],
     },
     {
+      id: "test-that",
+      cover: editorialProjectCovers["test-that"],
+      title: "Test That",
+      short: "AI-assisted browser test automation with human review.",
+      description: "An automation-testing workspace that turns recorded browser actions into editable test drafts, lets a team review and approve them, and keeps suite runs and results together. Existing Reflect imports and GitHub integration help teams bring their workflows into one place.",
+      tags: ["Test automation", "Agentic AI", "React", "Python", "CI/CD"],
+      image: `${import.meta.env.BASE_URL}case-studies/test-that.webp`,
+      imageAlt: "Test That public landing page with the example checkout recording",
+      previewCaption: "Public product page · example workflow",
+      imageFit: "contain",
+      href: "https://test-that.next-zen.dev/",
+      isUnderDevelopment: true,
+      caseStudy: {
+        problem: "Teams need automated browser coverage without treating generated tests as a black box. Recording a workflow is useful only if people can inspect, maintain and trust the resulting test.",
+        role: "Product design and full-stack engineering for AI-assisted test authoring, review, execution and integrations.",
+        decisions: [
+          { title: "Record real browser actions", detail: "Turn visible interactions into a sequence of test steps rather than requiring everyone to start with code." },
+          { title: "AI drafts; the team decides", detail: "Keep generated automation inspectable and editable, with a review gate before approved tests are selected for runs." },
+          { title: "Connect tests to delivery", detail: "Keep run history, artifacts and suite results together, and support GitHub integration when configured." },
+        ],
+        outcome: "A deployed test-automation product with a public workflow demonstration. The product is evolving; the case study does not present unreleased import work as shipped.",
+        architecture: {
+          caption: "Simplified public workflow; not an internal deployment diagram.",
+          steps: [
+            { label: "Record", technology: "Browser actions", detail: "Capture the steps of a user workflow." },
+            { label: "Draft", technology: "AI test generation", detail: "Produce an editable test draft from the recorded actions." },
+            { label: "Review", technology: "Human approval", detail: "Inspect and refine the draft; validate it before approving." },
+            { label: "Run", technology: "Suite execution", detail: "Run approved tests and examine results and artifacts." },
+          ],
+        },
+      },
+    },
+    {
       id: "landing-zone-orchestrator",
       caseStudy: {
         problem: "Cloud landing zones require many interdependent configuration decisions; hand-authoring infrastructure code makes it harder to discover missing inputs.",
@@ -435,9 +468,10 @@ export const PORTFOLIO_INFO: Portfolio = {
         "Azure",
         "Full Stack",
       ],
-      image:
-        "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGtuYjY1emtsZmNjMXp1czdrdXR5bXE5ZDJheHVvZjY1azZxYnJieiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qzImRjQVb2OUI84mTt/giphy.gif",
-      imageAlt: "Landing Zone Orchestrator setup workflow preview",
+      image: `${import.meta.env.BASE_URL}case-studies/orchestrator.webp`,
+      imageAlt: "Orchestrator public landing page showing an event-driven AWS architecture",
+      previewVideo: `${import.meta.env.BASE_URL}case-studies/orchestrator-demo.mp4`,
+      previewCaption: "Recorded editor walkthrough · silent",
       artwork: `${import.meta.env.BASE_URL}artwork/landing-zone-watercolor.webp`,
       href: "https://orchestrator.next-zen.dev",
       links: [
@@ -476,9 +510,10 @@ export const PORTFOLIO_INFO: Portfolio = {
       description:
         "Interactive visualizations that transform abstract concepts into intuitive understanding. Watch sorting, searching, and ML algorithms execute step-by-step.",
       tags: ["Algorithms", "DSA", "ML", "AI", "Visualization", "Next.js"],
-      image:
-        "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXpqYWFhbnBraWt3ZXhvajZsdjg5andyMGZzY2VibGg3bXE0MWxwayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/2PuPWxuLV1FGyh03Ja/giphy.gif",
-      imageAlt: "Learn Algo visualizing an algorithm step by step",
+      image: `${import.meta.env.BASE_URL}case-studies/learn-algo.webp`,
+      imageAlt: "Learn Algo public landing page showing bubble-sort visualization",
+      previewVideo: `${import.meta.env.BASE_URL}case-studies/learn-algo-demo.mp4`,
+      previewCaption: "Recorded algorithm walkthrough · silent",
       artwork: `${import.meta.env.BASE_URL}artwork/learn-algo-watercolor.webp`,
       href: "https://www.learn-algo.com",
       links: [

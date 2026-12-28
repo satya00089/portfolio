@@ -103,6 +103,8 @@ export type Project = {
   tags?: string[]; // technologies / categories
   image?: string; // preview image path
   imageAlt?: string; // accessible description of the project preview
+  previewVideo?: string; // optional silent, user-controlled recording
+  previewCaption?: string;
   logo?: string; // optional authentic project logo URL/path
   artwork?: string; // optional Wabi-Sabi background artwork behind the preview
   imageFit?: "cover" | "contain";
