@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "refresh:github": "node scripts/fetch-github.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "deploy": "gh-pages -d dist",

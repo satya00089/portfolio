@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { useTheme } from "../context/ThemeContext";
 import { ContactForm } from "../components/ContactForm";
-import { PORTFOLIO_INFO } from "../config/portfolioData";
+import { EXPERIENCE_YEARS, PORTFOLIO_INFO } from "../config/portfolioData";
 import type { Project } from "../types/portfolio";
 import { ProjectModal } from "../components/ProjectModal";
 import { EditorialProjectCover } from "../components/EditorialProjectCover";
@@ -138,8 +138,8 @@ function EditorialHero() {
             that <em>work.</em>
           </h2>
           <p>
-            From the first pixel to the last mile of infrastructure. Thoughtful
-            products, resilient systems, and AI that solves real problems.
+            From the first pixel to the last mile of infrastructure. I build
+            enterprise platforms, AI agents, and useful products.
           </p>
           <a
             className="ed-pill ed-primary"
@@ -189,7 +189,7 @@ function EditorialHero() {
         <div className="ed-hero-proof">
           <span className="ed-index">AT A GLANCE</span>
           <div>
-            <strong>7+</strong>
+            <strong>{EXPERIENCE_YEARS}</strong>
             <span>Years in engineering</span>
           </div>
           <div>

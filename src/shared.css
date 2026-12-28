@@ -59,32 +59,36 @@ button:focus-visible,
 }
 
 .github-city-section {
-  padding: 68px 0 48px !important;
-  border-top: 1px solid rgb(125 119 101 / 25%);
+  padding: 68px 0 48px;
+  border-top: 1px solid var(--line);
 }
 
 .github-city-heading {
-  margin-bottom: 16px !important;
+  margin-bottom: 16px;
 }
 
 .github-city-kicker {
-  color: #77796c !important;
-  font-size: .65rem !important;
-  font-weight: 650 !important;
-  letter-spacing: .15em !important;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
 }
 
-.github-city-section h2 {
-  color: var(--text) !important;
-  font-family: Georgia, "Iowan Old Style", serif !important;
-  font-size: clamp(2.4rem, 4.5vw, 3.9rem) !important;
-  font-weight: 400 !important;
-  letter-spacing: -.04em !important;
+.github-city-title {
+  color: var(--ink);
+  font-size: clamp(2.4rem, 4.5vw, 3.9rem);
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1.05;
 }
 
 .github-city-description {
-  color: #6a6b61 !important;
-  font-size: .92rem !important;
+  color: var(--muted);
+  font-size: .92rem;
+  margin-top: 12px;
+  max-width: 36rem;
 }
 
 .github-city-total {
@@ -92,33 +96,27 @@ button:focus-visible,
   align-items: baseline;
   gap: 10px;
   padding: 0 0 5px 18px;
-  border: 0;
-  border-left: 1px solid #c6c1b4;
-  background: transparent;
-  box-shadow: none;
+  border-left: 1px solid var(--line);
 }
 
 .github-city-total strong {
-  color: var(--brand);
-  font-family: Georgia, serif;
-  font-size: 2rem;
-  font-weight: 400;
+  color: var(--hot);
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -.05em;
 }
 
 .github-city-total span {
-  color: #74766b;
-  font-size: .7rem;
+  color: var(--muted);
+  font-size: .75rem;
   font-weight: 500;
-  letter-spacing: .04em;
-  text-transform: none;
 }
 
 .github-city-stage {
-  padding: 0 !important;
-  overflow: visible !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
 }
 
 .github-city-stage canvas {
@@ -126,35 +124,67 @@ button:focus-visible,
 }
 
 .github-city-tooltip {
-  color: var(--text);
-  border: 1px solid #c8c2b4;
-  border-radius: 3px 6px 4px 6px;
-  background: #faf8f1;
-  box-shadow: 0 8px 24px rgb(54 52 42 / 12%);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .github-city-tooltip .block {
-  color: var(--text);
+  color: var(--ink);
+}
+
+.github-city-tooltip-count {
+  color: var(--muted);
 }
 
 .github-city-caption {
-  color: #77796c !important;
-  font-size: .72rem !important;
+  color: var(--muted);
+  font-size: .72rem;
 }
 
-.github-city-section button {
+.github-city-caption-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.github-city-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.github-city-legend i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.github-city-legend [data-level="0"] { background: var(--tile); }
+.github-city-legend [data-level="1"] { background: color-mix(in srgb, var(--paper), var(--hot) 28%); }
+.github-city-legend [data-level="2"] { background: color-mix(in srgb, var(--paper), var(--hot) 52%); }
+.github-city-legend [data-level="3"] { background: color-mix(in srgb, var(--paper), var(--hot) 76%); }
+.github-city-legend [data-level="4"] { background: var(--hot); }
+
+.github-city-replay {
   padding: 4px 0;
-  color: var(--brand);
+  color: var(--ink);
   border: 0;
-  border-bottom: 1px solid #b8bdaa;
-  border-radius: 0;
+  border-bottom: 1px solid var(--line);
   background: transparent;
   font-size: .76rem;
+  flex-shrink: 0;
 }
 
-.github-city-section button:hover {
-  color: #394a30;
-  background: transparent !important;
+.github-city-replay:hover {
+  color: var(--hot);
+  border-color: var(--hot);
 }
 
 .story-portfolio-footer {

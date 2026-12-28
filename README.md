@@ -198,3 +198,7 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 ---
 
 Built with ❤️ using React + TypeScript + Vite
+
+### GitHub City data
+
+Run `npm run refresh:github` to refresh the public rolling-year contribution calendar (set `GITHUB_USERNAME` to change the profile). Existing GitHub Pages deployments attempt this refresh before building; if GitHub is temporarily unavailable, the checked-in snapshot remains in place and the city displays its actual date range. No extra scheduled Actions runs or private contribution tokens are required.
