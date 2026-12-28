@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import * as SiIcons from "react-icons/si";
-import * as FaIcons from "react-icons/fa";
+import { ArrowUpRight } from "lucide-react";
+import { portfolioIcon } from "../lib/portfolioIcons";
 import remarkGfm from "remark-gfm";
 import type { Project } from "../types/portfolio";
 import "github-markdown-css/github-markdown-light.css";
@@ -90,10 +90,10 @@ export const ProjectModal: React.FC<{
             {project.description && <p className="project-dialog__description">{project.description}</p>}
             {(project.href || Boolean(project.links?.length)) && (
               <div className="project-dialog__links">
-                {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">Visit project <span aria-hidden="true">↗</span></a>}
+                {project.href && <a href={project.href} target="_blank" rel="noopener noreferrer">Visit project <ArrowUpRight size={14} aria-hidden="true" /></a>}
                 {project.links?.map((link) => {
-                  const Icon = link.icon ? (SiIcons[link.icon as keyof typeof SiIcons] ?? FaIcons[link.icon as keyof typeof FaIcons]) : undefined;
-                  return <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noopener noreferrer">{Icon && <Icon aria-hidden="true" />} {link.label} <span aria-hidden="true">↗</span></a>;
+                  const Icon = portfolioIcon(link.icon);
+                  return <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noopener noreferrer">{Icon && <Icon aria-hidden="true" />} {link.label} <ArrowUpRight size={14} aria-hidden="true" /></a>;
                 })}
               </div>
             )}
@@ -107,7 +107,7 @@ export const ProjectModal: React.FC<{
           </div>
         ) : (
           <div id="project-panel-playground" role="tabpanel" aria-labelledby="project-tab-playground" className="project-dialog__playground">
-            <p>If the preview doesn’t load, <a href={project.href} target="_blank" rel="noopener noreferrer">open the project in a new tab ↗</a>.</p>
+            <p>If the preview doesn’t load, <a href={project.href} target="_blank" rel="noopener noreferrer">open the project in a new tab <ArrowUpRight size={14} aria-hidden="true" /></a>.</p>
             {!iframeReady && <p role="status">Loading preview…</p>}
             <iframe src={project.href} title={`${project.title} playground`} loading="lazy" onLoad={() => setIframeReady(true)} />
           </div>

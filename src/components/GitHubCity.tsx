@@ -1,8 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import calendar from "../../data/github.json";
+import snapshot from "../../data/github.json";
 
-const LEVEL_COLORS = ["#e8edf1", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
+// Explicit shape supports an empty starter calendar as well as populated data.
+const calendar: { username: string; total: number; start: string; end: string; counts: number[]; levels: string } = snapshot;
+import { useTheme } from "../context/ThemeContext";
+
+// Mix the same six-digit theme tokens used by the surrounding editorial UI.
+function mixHex(from: string, to: string, amount: number) {
+  const component = (color: string, i: number) => parseInt(color.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map((i) =>
+    Math.round(component(from, i) * (1 - amount) + component(to, i) * amount)
+      .toString(16).padStart(2, "0"),
+  ).join("");
+}
 
 type Building = {
   x: number;
@@ -22,6 +33,7 @@ const formatDate = (date: string) =>
   });
 
 export function GitHubCity() {
+  const { dark } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const buildingsRef = useRef<Building[]>([]);
   const startTimeRef = useRef<number | null>(null);
@@ -54,9 +66,18 @@ export function GitHubCity() {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    const style = getComputedStyle(canvas);
+    const token = (name: string) => style.getPropertyValue(name).trim();
+    const paper = token("--paper");
+    const ink = token("--ink");
+    const muted = token("--muted");
+    const line = token("--line");
+    const tile = token("--tile");
+    const hot = token("--hot");
+    const colors = [tile, ...[0.28, 0.52, 0.76, 1].map((amount) => mixHex(paper, hot, amount))];
 
     const weeks = Math.ceil(calendar.counts.length / 7);
-    const cell = Math.max(5, Math.min(22, (width - 64) / (weeks + 6 * 0.42)));
+    const cell = Math.max(3, Math.min(22, (width - 24) / (weeks + 6 * 0.42)));
     const depth = cell * 0.42;
     const maxCount = Math.max(...calendar.counts, 1);
     const elapsed = reducedMotion
@@ -67,12 +88,12 @@ export function GitHubCity() {
     const weekStepY = cell * 0.09;
     const groundHeight = 6 * dayStepY + weeks * weekStepY;
     const maxBuildingHeight = 140;
-    const originX = (width - groundWidth) / 2 + 3 * depth;
+    const originX = (width - groundWidth) / 2 + 6 * depth;
     const originY = Math.max(185, height * 0.67 - groundHeight * 0.5);
     const waveDuration = (weeks - 1) * 6 + 6 * 26 + 520;
 
     // A fine street grid gives the isometric blocks a shared city ground plane.
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.10)";
+    ctx.strokeStyle = mixHex(paper, line, 0.55);
     ctx.lineWidth = 1;
     for (let col = 0; col <= weeks; col += 4) {
       const x = originX + col * cell;
@@ -86,7 +107,7 @@ export function GitHubCity() {
       const y = originY + row * dayStepY;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + weeks * cell, y + weeks * cell * 0.28);
+      ctx.lineTo(x + weeks * cell, y + weeks * weekStepY);
       ctx.stroke();
     }
 
@@ -141,9 +162,8 @@ export function GitHubCity() {
         [x1 + depth, y0 - depth * 0.48],
         [x1, y0],
       ];
-      const base = LEVEL_COLORS[level];
-      const shade =
-        level === 0 ? "#c9d1d9" : LEVEL_COLORS[Math.max(1, level - 1)];
+      const base = colors[level];
+      const shade = mixHex(base, ink, 0.24);
 
       ctx.beginPath();
       ctx.moveTo(...side[0]);
@@ -163,11 +183,10 @@ export function GitHubCity() {
       ctx.moveTo(...top[0]);
       top.slice(1).forEach((point) => ctx.lineTo(...point));
       ctx.closePath();
-      ctx.fillStyle = level === 0 ? "#f6f8fa" : "#a7f3bd";
+      ctx.fillStyle = mixHex(base, paper, 0.32);
       ctx.fill();
 
-      ctx.strokeStyle =
-        level === 0 ? "rgba(31,41,55,.15)" : "rgba(255,255,255,.18)";
+      ctx.strokeStyle = mixHex(base, ink, 0.18);
       ctx.lineWidth = 0.7;
       ctx.stroke();
       hits.push({
@@ -185,28 +204,31 @@ export function GitHubCity() {
     }
     // Mark the busiest day with the leader line used by contribution city views.
     const bestIndex = calendar.counts.indexOf(maxCount);
-    const best = hits.find((building) => building.index === bestIndex);
+    const best = maxCount > 0 ? hits.find((building) => building.index === bestIndex) : undefined;
     if (best && elapsed >= waveDuration - 120) {
       const topY = Math.min(...best.points.map((point) => point[1]));
       const markerX = best.x + cell * 0.4;
       const labelY = Math.max(20, topY - 34);
-      ctx.strokeStyle = "#52606d";
+      ctx.strokeStyle = muted;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(markerX, topY - 2);
       ctx.lineTo(markerX, labelY + 7);
       ctx.stroke();
-      ctx.fillStyle = "#24292f";
-      ctx.font = "600 14px Inter, ui-sans-serif, system-ui, sans-serif";
+      const label = `${maxCount} contributions`;
+      const detail = `${formatDate(best.date).toUpperCase()} · BEST DAY`;
+      ctx.font = "600 14px Arial, sans-serif";
+      const labelWidth = ctx.measureText(label).width;
+      ctx.font = "9px Arial, sans-serif";
+      const detailWidth = ctx.measureText(detail).width;
+      const labelX = Math.max(6, Math.min(markerX + 7, width - Math.max(labelWidth, detailWidth) - 6));
+      ctx.fillStyle = ink;
+      ctx.font = "600 14px Arial, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`${maxCount} contributions`, markerX + 7, labelY);
-      ctx.fillStyle = "#6e7781";
-      ctx.font = "9px Inter, ui-sans-serif, system-ui, sans-serif";
-      ctx.fillText(
-        `${formatDate(best.date).toUpperCase()} · BEST DAY`,
-        markerX + 7,
-        labelY + 13,
-      );
+      ctx.fillText(label, labelX, labelY);
+      ctx.fillStyle = muted;
+      ctx.font = "9px Arial, sans-serif";
+      ctx.fillText(detail, labelX, labelY + 13);
     }
     buildingsRef.current = hits;
 
@@ -245,12 +267,21 @@ export function GitHubCity() {
       }
     });
     resize.observe(canvas);
+    const redraw = () => {
+      if (visibleRef.current) {
+        if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+        frameRef.current = requestAnimationFrame(draw);
+      }
+    };
+    redraw();
+    motionQuery.addEventListener("change", redraw);
     return () => {
+      motionQuery.removeEventListener("change", redraw);
       observer.disconnect();
       resize.disconnect();
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
-  }, [drawFrame, replay]);
+  }, [drawFrame, replay, dark]);
 
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -269,7 +300,7 @@ export function GitHubCity() {
     setTooltip(
       hit
         ? {
-            x: Math.min(x + 14, rect.width - 150),
+            x: Math.max(0, Math.min(x + 14, rect.width - 150)),
             y: Math.max(8, y - 44),
             date: hit.date,
             count: hit.count,
@@ -287,22 +318,22 @@ export function GitHubCity() {
     >
       <div className="github-city-heading mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="github-city-kicker mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#6e7781]">
+          <p className="github-city-kicker">
           05 · A year of showing up
           </p>
           <h2
             id="github-city-title"
-            className="font-serif text-3xl font-medium text-[#24292f] sm:text-4xl"
+            className="github-city-title"
           >
             As a city
           </h2>
-          <p className="github-city-description mt-2 max-w-xl text-sm text-[#57606a]">
+          <p className="github-city-description">
             A quiet record of showing up, one contribution at a time.
           </p>
         </div>
         <div className="github-city-total">
           <strong>{total}</strong>
-          <span>contributions this year</span>
+          <span>contributions in the last year</span>
         </div>
       </div>
       <div className="github-city-stage relative overflow-hidden px-2 py-4 sm:px-5 sm:py-6">
@@ -322,7 +353,7 @@ export function GitHubCity() {
             <span className="block font-medium">
               {formatDate(tooltip.date)}
             </span>
-            <span className="text-[#57606a]">
+            <span className="github-city-tooltip-count">
               {tooltip.count}{" "}
               {tooltip.count === 1 ? "contribution" : "contributions"}
             </span>
@@ -330,10 +361,17 @@ export function GitHubCity() {
         )}
       </div>
       <div className="github-city-caption mt-3 flex items-center justify-between gap-4 text-xs text-[var(--muted)]">
-        <span>Daily activity · GitHub contribution calendar</span>
+        <div className="github-city-caption-data">
+          <span>GitHub contribution calendar · {formatDate(calendar.start)} – {formatDate(calendar.end)}</span>
+          <div className="github-city-legend" aria-label="Contribution intensity, less to more">
+            <span>Less</span>
+            {[0, 1, 2, 3, 4].map((level) => <i key={level} aria-hidden="true" data-level={level} />)}
+            <span>More</span>
+          </div>
+        </div>
         <button
           type="button"
-          className="rounded-md px-2 py-1 transition hover:bg-[var(--surface)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
+          className="github-city-replay"
           onClick={() => {
             startTimeRef.current = null;
             setReplay((value) => value + 1);

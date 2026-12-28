@@ -3,30 +3,28 @@
   "private": false,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://satya00089.github.io/portfolio",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "refresh:github": "node scripts/fetch-github.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "deploy": "gh-pages -d dist",
     "format": "prettier --write .",
-    "tw:init": "tailwindcss init -p"
+    "tw:init": "tailwindcss init -p",
+    "init:portfolio": "node scripts/init-portfolio.mjs"
   },
   "dependencies": {
     "@tailwindcss/line-clamp": "^0.4.4",
     "@tailwindcss/vite": "^4.1.12",
-    "clsx": "^2.1.1",
     "framer-motion": "^12.23.12",
     "github-markdown-css": "^5.8.1",
     "lucide-react": "^0.542.0",
     "react": "^19.1.1",
-    "react-circular-progressbar": "^2.2.0",
     "react-dom": "^19.1.1",
     "react-icons": "^5.5.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.8.2",
-    "react-scroll": "^1.9.3",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
@@ -34,7 +32,6 @@
     "@tailwindcss/typography": "^0.5.16",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
-    "@types/react-scroll": "^1.8.10",
     "@vitejs/plugin-react": "^5.0.0",
     "autoprefixer": "^10.4.21",
     "eslint": "^9.33.0",

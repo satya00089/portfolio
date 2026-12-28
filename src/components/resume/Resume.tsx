@@ -5,7 +5,7 @@ import { LuMapPinHouse } from "react-icons/lu";
 import { FaFileDownload } from "react-icons/fa";
 import { TbWorldWww } from "react-icons/tb";
 import { IoPhonePortrait } from "react-icons/io5";
-import * as SiIcons from "react-icons/si";
+import { portfolioIcon } from "../../lib/portfolioIcons";
 import { PORTFOLIO_INFO } from "../../config/portfolioData";
 import type { DateRange, Portfolio } from "../../types/portfolio";
 
@@ -99,7 +99,7 @@ export const Resume: React.FC<{ className?: string }> = ({
           {contact.socials && contact.socials.length > 0 && (
             <div className="flex items-center justify-end gap-3 flex-wrap">
               {contact.socials.map((s) => {
-                const Icon = SiIcons[s.icon as keyof typeof SiIcons];
+                const Icon = portfolioIcon(s.icon);
                 return (
                   <a
                     key={s.label}
@@ -107,13 +107,14 @@ export const Resume: React.FC<{ className?: string }> = ({
                     target="_blank"
                     rel="noreferrer"
                     className="relative group"
+                    aria-label={s.label}
                   >
                     {Icon ? (
                       <Icon
                         key={s.label}
                         size={s.size || 16}
                         className={`cursor-pointer text-[var(--text)] hover:text-[var(--brand)] transition`}
-                        onClick={() => window.open(s.url, "_blank")}
+                        aria-hidden="true"
                       />
                     ) : (
                       s.label
@@ -378,13 +379,13 @@ export const Resume: React.FC<{ className?: string }> = ({
             © {new Date().getFullYear()} {personal.name}
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href={meta.pdf ?? "/resume.pdf"}
+            {meta.pdf && <a
+              href={meta.pdf}
               className="inline-flex items-center gap-2 text-sm underline"
               download
             >
               <FaFileDownload className="w-4 h-4" /> Download PDF
-            </a>
+            </a>}
           </div>
         </div>
       </footer>

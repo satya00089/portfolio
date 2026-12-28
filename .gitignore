@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local integration settings (all VITE_ variables are public in the browser).
+.env
+.env.*
+!.env.example
+
+.portfolio-backup/

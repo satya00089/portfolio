@@ -8,10 +8,6 @@
 
 /* ---------- Basic building blocks ---------- */
 
-export type TagColors = {
-  [tag: string]: string;
-};
-
 export type DateRange = {
   start?: string; // "2022-06", "Jun 2022", etc.
   end?: string; // "2024-03" or "Present"
@@ -53,6 +49,7 @@ export type Personal = {
   hero?: {
     summary?: string; // concise hero paragraph
     subtitle?: string; // short subtitle under name
+    portraitMask?: { viewBox: string; width: number; height: number; path: string };
   };
   contact?: Contact;
 };
@@ -100,6 +97,7 @@ export type Project = {
   logo?: string; // optional authentic project logo URL/path
   artwork?: string; // optional Wabi-Sabi background artwork behind the preview
   imageFit?: "cover" | "contain";
+  cover?: { file: string; width: number; height: number; wide?: boolean; category: string; caption: string; alt: string; address: string };
   href?: string; // live url (for playground)
   links?: ProjectLink[]; // alternate links
   date?: DateRange | string;
