@@ -1794,21 +1794,21 @@ body:has(.ed-portfolio) .project-dialog__playground a {
   box-shadow: 0 20px 40px #0005;
 }
 @container (min-width: 720px) {
-  .ed-cover-diagramwise {
+  .ed-cover-wide {
     display: grid;
     grid-template-columns: .66fr 1.34fr;
     align-items: center;
     padding: 6% 6% 6%;
     gap: 5%;
   }
-  .ed-cover-diagramwise .ed-cover-copy strong {
+  .ed-cover-wide .ed-cover-copy strong {
     font-size: clamp(31px,5.3cqw,76px);
   }
-  .ed-cover-diagramwise .ed-cover-copy > small {
+  .ed-cover-wide .ed-cover-copy > small {
     display: block;
     margin-top: 14px;
   }
-  .ed-cover-diagramwise .ed-cover-window {
+  .ed-cover-wide .ed-cover-window {
     max-width: 760px;
     justify-self: center;
   }
@@ -1840,11 +1840,23 @@ body:has(.ed-portfolio) .project-dialog__playground a {
   }
 }
 @container (min-width: 720px) {
-  .ed-cover-diagramwise { padding: 5% 6%; }
-  .ed-cover-diagramwise .ed-cover-window { max-width: 690px; }
+  .ed-cover-wide { padding: 5% 6%; }
+  .ed-cover-wide .ed-cover-window { max-width: 690px; }
 }
 @media (max-width: 620px) {
   .ed-project:first-child:nth-last-child(odd) .ed-project-visual-editorial,
   .ed-project-visual-editorial { aspect-ratio: 1.12; }
   .ed-cover { padding: 13% 6% 10%; }
+}
+
+@container (min-width: 720px) {
+  .ed-cover-vasantha-vijaya-dairy .ed-cover-copy strong {
+    font-size: clamp(29px, 4.5cqw, 64px);
+    line-height: 1.02;
+  }
+}
+.ed-cover-vasantha-vijaya-dairy .ed-cover-window-bar > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

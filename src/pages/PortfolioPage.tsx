@@ -16,6 +16,7 @@ import { PORTFOLIO_INFO } from "../config/portfolioData";
 import type { Project } from "../types/portfolio";
 import { ProjectModal } from "../components/ProjectModal";
 import { EditorialProjectCover } from "../components/EditorialProjectCover";
+import { hasEditorialProjectCover } from "../config/editorialProjectCovers";
 import CLIResume from "../components/CLIResume";
 import { GitHubCity } from "../components/GitHubCity";
 import { WORLD_LAND_PATH } from "../assets/worldLand";
@@ -195,12 +196,14 @@ function ProjectFeature({
   project,
   index,
   onOpen,
+  client = false,
 }: {
   project: Project;
   index: number;
   onOpen: () => void;
+  client?: boolean;
 }) {
-  const hasCover = ["diagramwise", "landing-zone-orchestrator", "learn-algo"].includes(project.id ?? "");
+  const hasCover = hasEditorialProjectCover(project);
   const preview =
     project.id === "diagramwise"
       ? `${import.meta.env.BASE_URL}diagramwise.png`
@@ -218,7 +221,7 @@ function ProjectFeature({
         <div className="ed-project-top">
           <span>PROJECT / {String(index + 1).padStart(2, "0")}</span>
           <span>
-            {project.isUnderDevelopment ? "IN DEVELOPMENT" : "SELECTED WORK"}
+            {client ? "CLIENT WORK" : project.isUnderDevelopment ? "IN DEVELOPMENT" : "SELECTED WORK"}
           </span>
         </div>
         {hasCover ? (
@@ -591,6 +594,7 @@ function PortfolioContent() {
                     key={project.id ?? project.title}
                     project={project}
                     index={index}
+                    client
                     onOpen={() => setSelected(project)}
                   />
                 ))}
