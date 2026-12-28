@@ -213,31 +213,6 @@
   flex: 0 1 auto;
   min-width: 0;
 }
-.ed-roll-track {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateY(0);
-  transition: transform 0.83s cubic-bezier(0.76, 0, 0.23, 1);
-  transition-delay: calc(var(--i) * 28ms);
-}
-.ed-roll-track > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 0.94em;
-  min-width: 0;
-  transition:
-    color 0.2s,
-    filter 0.25s;
-}
-.ed-rolled .ed-roll-track {
-  transform: translateY(-0.94em);
-}
-.ed-roll-letter:hover .ed-roll-track > span {
-  color: var(--hot);
-  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--hot) 50%, transparent));
-}
 .ed-hero-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 1.35fr) minmax(0, 0.72fr);
@@ -1272,31 +1247,23 @@
 .ed-roll-row-0 {
   pointer-events: auto;
 }
+/* Scroll-linked staggering keeps the full transition within the visible hero. */
 .ed-roll-row .ed-roll-letter {
+  --letter-roll: clamp(0, calc(var(--roll-progress, 0) * 1.55 - var(--i) * 0.055), 1);
   height: auto;
   overflow: visible;
   display: block;
   flex: 0 1 auto;
-  transform: translateY(0);
-  transition:
-    transform 0.83s cubic-bezier(0.76, 0, 0.23, 1),
-    color 0.2s,
-    filter 0.25s;
-  transition-delay: calc(var(--i) * 28ms), 0s, 0s;
+  transform: translateY(calc(-125% * var(--letter-roll)));
+  transition: color 0.2s, filter 0.25s;
 }
 .ed-roll-row-1 .ed-roll-letter {
-  transform: translateY(125%);
+  transform: translateY(calc(125% * (1 - var(--letter-roll))));
 }
-.ed-rolled .ed-roll-row-0 .ed-roll-letter {
-  transform: translateY(-125%);
-}
-.ed-rolled .ed-roll-row-1 .ed-roll-letter {
-  transform: translateY(0);
-}
-.ed-rolled .ed-roll-row-0 {
+.ed-roll[data-roll-phase="portfolio"] .ed-roll-row-0 {
   pointer-events: none;
 }
-.ed-rolled .ed-roll-row-1 {
+.ed-roll[data-roll-phase="portfolio"] .ed-roll-row-1 {
   pointer-events: auto;
 }
 .ed-roll-row .ed-roll-letter:hover {

@@ -8,10 +8,6 @@
 
 /* ---------- Basic building blocks ---------- */
 
-export type TagColors = {
-  [tag: string]: string;
-};
-
 export type DateRange = {
   start?: string; // "2022-06", "Jun 2022", etc.
   end?: string; // "2024-03" or "Present"

@@ -46,17 +46,49 @@ function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
   });
 }
 
-function RollingWord({
-  first,
-  second,
-  rolled,
-}: {
-  first: string;
-  second: string;
-  rolled: boolean;
-}) {
+function RollingWord({ first, second }: { first: string; second: string }) {
+  const wordRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const word = wordRef.current;
+    if (!word) return;
+    const header = document.querySelector<HTMLElement>(".ed-header");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      if (!word) return;
+      // Complete the roll before the sticky header can cover the headline.
+      const clearance =
+        word.getBoundingClientRect().top + window.scrollY -
+        (header?.getBoundingClientRect().height ?? 0);
+      const distance = Math.max(12, Math.min(64, clearance * 0.7));
+      const progress = reducedMotion.matches
+        ? 0
+        : Math.max(0, Math.min(1, window.scrollY / distance));
+      word.style.setProperty("--roll-progress", String(progress));
+      word.dataset.rollPhase = progress < 0.5 ? "engineer" : "portfolio";
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reducedMotion.addEventListener("change", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reducedMotion.removeEventListener("change", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <div className={`ed-roll ${rolled ? "ed-rolled" : ""}`} aria-hidden="true">
+    <div ref={wordRef} className="ed-roll" aria-hidden="true">
       {[first, second].map((word, row) => (
         <div className={`ed-roll-row ed-roll-row-${row}`} key={word}>
           {Array.from(word, (letter, i) => (
@@ -75,22 +107,11 @@ function RollingWord({
 }
 
 function EditorialHero() {
-  const [rolled, setRolled] = useState(false);
   const images = Array.isArray(profile.avatar)
     ? profile.avatar
     : [profile.avatar];
   const preferred = images[1] ?? images[0];
   const photo = typeof preferred === "string" ? preferred : preferred?.url;
-  useEffect(() => {
-    const onScroll = () =>
-      setRolled(
-        window.scrollY > 100 &&
-          !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      );
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   return (
     <section
       id="about"
@@ -107,7 +128,7 @@ function EditorialHero() {
       <h1 id="ed-title" className="ed-sr">
         {profile.name} — Full-stack engineer and product builder
       </h1>
-      <RollingWord first="ENGINEER" second="PORTFOLIO" rolled={rolled} />
+      <RollingWord first="ENGINEER" second="PORTFOLIO" />
       <div className="ed-hero-stage">
         <div className="ed-hero-intro">
           <span className="ed-index">01 / INTRODUCTION</span>

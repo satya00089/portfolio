@@ -23,13 +23,13 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 - **Configurable Selected Work**: Choose how many projects to feature and arrange them by priority
 - **Dynamic Resume**: Interactive resume page with print functionality
 - **CLI Resume**: Terminal-style resume interface for a unique user experience
-- **Skills Visualization**: Circular progress bars and interactive skill displays
+- **Skills Visualization**: Editorial skills grid and interactive GitHub contribution city
 - **Theme Support**: Dark/Light theme toggle with smooth transitions
 - **Smooth Animations**: Powered by Framer Motion for engaging UI interactions
 - **Markdown Support**: Project descriptions rendered with GitHub-flavored markdown
 - **Contact Form**: Interactive contact form for visitor inquiries
 - **Responsive Design**: Fully responsive across all device sizes
-- **Scroll Enhancements**: Progress bar and scroll-to-top functionality
+- **Scroll Enhancements**: Scroll-driven reveals and resume progress bar
 
 ## 🚀 Use this as your own portfolio
 
@@ -89,8 +89,6 @@ All site content (projects, skills, education, experience, and basic profile inf
 ### Additional Libraries
 
 - **React Markdown** - Markdown rendering
-- **React Circular Progressbar** - Skill visualization
-- **React Scroll** - Smooth scrolling functionality
 - **GitHub Markdown CSS** - GitHub-style markdown styling
 
 ## 📁 Project Structure
@@ -98,7 +96,7 @@ All site content (projects, skills, education, experience, and basic profile inf
 ```
 src/
 ├── components/          # Reusable UI components
-│   ├── shared/         # Shared components (Header, Footer, etc.)
+│   ├── shared/         # Shared footer and scroll progress
 │   └── resume/         # Resume-specific components
 ├── pages/              # Page components
 │   ├── PortfolioPage.tsx
