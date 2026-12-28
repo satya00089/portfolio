@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import {
   ArrowDown,
-  ArrowUp,
   ArrowUpRight,
   Menu,
   Moon,
@@ -16,6 +15,7 @@ import { ContactForm } from "../components/ContactForm";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
 import type { Project } from "../types/portfolio";
 import { ProjectModal } from "../components/ProjectModal";
+import { EditorialProjectCover } from "../components/EditorialProjectCover";
 import CLIResume from "../components/CLIResume";
 import { GitHubCity } from "../components/GitHubCity";
 import { WORLD_LAND_PATH } from "../assets/worldLand";
@@ -137,15 +137,23 @@ function EditorialHero() {
               aria-label={profile.name}
             >
               <defs>
-                <clipPath id="ed-profile-silhouette">
-                  <path d="M 579,346 C 583,337 584,328 603,323 C 625,315 647,300 677,298 C 708,292 750,299 772,310 C 794,320 806,333 814,347 L 811,359 C 815,384 814,425 806,455 C 805,491 791,515 779,535 L 781,555 C 791,567 803,586 821,601 C 863,619 903,641 924,665 C 946,685 957,716 959,750 L 960,894 C 963,940 959,983 947,1009 C 938,1031 913,1048 889,1055 L 892,1190 C 893,1236 904,1283 901,1315 C 891,1343 853,1357 823,1365 L 523,1375 C 489,1365 463,1344 455,1327 L 466,1291 C 474,1230 481,1161 488,1101 L 497,1031 C 477,1022 457,1019 446,1003 C 425,969 434,923 436,890 L 446,790 C 449,735 460,689 481,660 C 505,639 542,617 576,610 L 604,598 C 598,588 593,572 595,553 L 590,535 L 591,516 L 588,510 L 596,492 L 586,485 L 597,456 L 598,437 C 596,422 597,405 604,386 L 597,362 C 588,356 581,352 579,346 Z" />
-                </clipPath>
+                <filter id="ed-profile-edge" x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
+                  <feMorphology operator="erode" radius="1.8" />
+                  <feGaussianBlur stdDeviation="0.9" />
+                </filter>
+                <mask id="ed-profile-silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="1367" height="1512" style={{ maskType: "alpha" }}>
+                  <path
+                    fill="white"
+                    filter="url(#ed-profile-edge)"
+                    d="M 579,344 C 582,334 591,328 606,323 C 625,315 645,304 666,300 C 693,294 719,298 741,302 C 766,308 789,322 800,338 L 810,348 L 808,355 L 806,361 C 815,381 815,412 810,440 C 808,471 795,502 780,529 L 780,556 C 790,565 798,580 805,591 C 820,605 839,614 855,624 C 881,638 908,651 928,669 C 947,687 956,716 959,746 C 963,791 959,832 961,876 C 963,926 957,969 946,998 C 935,1026 911,1047 887,1057 L 883,1180 C 882,1225 897,1266 897,1305 L 895,1370 L 450,1370 L 459,1311 C 468,1280 478,1228 483,1183 C 490,1128 494,1075 498,1030 C 481,1024 464,1015 453,1001 C 438,988 434,964 435,936 C 436,908 440,879 442,853 L 449,790 C 452,754 461,717 475,684 C 487,656 508,640 534,626 L 574,608 C 587,602 599,595 602,589 C 595,576 590,566 593,553 L 589,536 L 590,520 L 587,515 L 590,506 L 597,495 L 587,489 L 586,483 C 590,476 595,469 598,461 C 600,453 597,445 594,436 C 591,426 596,411 600,397 L 606,377 C 610,369 608,362 603,357 C 593,355 582,351 579,344 Z"
+                  />
+                </mask>
               </defs>
               <image
                 href={photo}
                 width="1367"
                 height="1512"
-                clipPath="url(#ed-profile-silhouette)"
+                mask="url(#ed-profile-silhouette)"
               />
             </svg>
           ) : (
@@ -192,6 +200,7 @@ function ProjectFeature({
   index: number;
   onOpen: () => void;
 }) {
+  const hasCover = ["diagramwise", "landing-zone-orchestrator", "learn-algo"].includes(project.id ?? "");
   const preview =
     project.id === "diagramwise"
       ? `${import.meta.env.BASE_URL}diagramwise.png`
@@ -201,7 +210,7 @@ function ProjectFeature({
   return (
     <article className="ed-project ed-reveal">
       <button
-        className="ed-project-visual"
+        className={`ed-project-visual${hasCover ? " ed-project-visual-editorial" : ""}`}
         type="button"
         onClick={onOpen}
         aria-label={`View ${project.title} project details`}
@@ -212,7 +221,9 @@ function ProjectFeature({
             {project.isUnderDevelopment ? "IN DEVELOPMENT" : "SELECTED WORK"}
           </span>
         </div>
-        {preview ? (
+        {hasCover ? (
+          <EditorialProjectCover project={project} />
+        ) : preview ? (
           <img
             src={preview}
             alt={
@@ -724,9 +735,6 @@ function PortfolioContent() {
               <span>
                 © {new Date().getFullYear()} {profile.name}
               </span>
-              <a href="#about" onClick={(e) => jump(e, "about")}>
-                Back to top <ArrowUp size={13} aria-hidden="true" />
-              </a>
             </div>
             <div className="ed-footer-name" aria-label={profile.name}>
               {profile.name
