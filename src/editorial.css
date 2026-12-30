@@ -1278,6 +1278,107 @@
   pointer-events: auto;
 }
 /* Scroll-linked staggering keeps the full transition within the visible hero. */
+
+/* Field Notes uses the same editorial palette, heading serif, and sticky nav. */
+.ed-notes-app { min-height: 100vh; }
+.ed-notes-header .ed-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hot); text-underline-offset: 7px; }
+.ed-notes-wrap { width: min(100%, 1120px); margin: 0 auto; padding: 0 42px; }
+.ed-notes-index { padding-top: 72px; padding-bottom: 48px; }
+.ed-notes-intro { display: grid; grid-template-columns: 1.1fr .9fr; gap: 60px; align-items: end; padding-bottom: 44px; border-bottom: 1px solid var(--line); }
+.ed-notes-kicker { color: var(--hot); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.ed-notes-kicker span { padding: 0 8px; }
+.ed-notes-intro h1 { margin: 18px 0 0; font: normal clamp(64px, 9vw, 112px)/.88 Georgia, "Iowan Old Style", serif; letter-spacing: -.07em; }
+.ed-notes-intro-copy { max-width: 380px; margin: 0 0 4px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.ed-notes-controls { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 22px 0 12px; }
+.ed-notes-categories { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-note-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: 600 11px/1.2 Arial, Helvetica, sans-serif; }
+.ed-note-chip span { font-size: 10px; opacity: .72; }
+.ed-note-chip.is-selected { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.ed-notes-search-wrap { display: flex; align-items: center; gap: 8px; width: 210px; border-bottom: 1px solid var(--line); color: var(--hot); }
+.ed-notes-search-wrap:focus-within { outline: 2px solid var(--hot); outline-offset: 4px; border-radius: 2px; }
+.ed-notes-search { width: 100%; min-width: 0; padding: 10px 2px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 13px Arial, Helvetica, sans-serif; }
+.ed-notes-search::placeholder { color: var(--muted); }
+.ed-notes-search::-webkit-search-cancel-button { cursor: pointer; }
+.cli-source-list { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 3px 0 8px; padding-left: 17px; color: var(--text); font: inherit; }
+.cli-source-list a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.cli-source-list a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ed-notes-list { margin-top: 12px; }
+.ed-note-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 160px 24px; gap: 20px; align-items: center; min-height: 110px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.ed-note-row:last-child { border-bottom: 1px solid var(--line); }
+.ed-note-date { color: var(--muted); font-size: 11px; letter-spacing: .06em; }
+.ed-note-row-main { min-width: 0; }
+.ed-note-row-title { display: block; max-width: 650px; font: normal clamp(22px, 3vw, 34px)/1.15 Georgia, "Iowan Old Style", serif; letter-spacing: -.045em; }
+.ed-note-summary { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.ed-note-meta { color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.ed-note-mobile-meta { display: none; }
+.ed-note-arrow { color: var(--hot); transition: transform .2s ease; }
+.ed-note-row:hover .ed-note-arrow { transform: translate(2px, -2px); }
+.ed-notes-empty { padding-top: 44px; padding-bottom: 80px; border-top: 1px solid var(--line); }
+.ed-notes-empty h2, .ed-notes-empty h1 { margin: 12px 0; font: normal clamp(28px, 4vw, 42px)/1.15 Georgia, "Iowan Old Style", serif; letter-spacing: -.04em; }
+.ed-notes-empty p { max-width: 520px; color: var(--muted); line-height: 1.7; }
+.ed-notes-reset { margin-top: 10px; }
+.ed-notes-demo-banner { margin: 18px 0 0; color: var(--muted); font-size: 11px; }
+.ed-notes-footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding: 20px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.ed-notes-footer span { color: var(--hot); }
+.ed-note-article { padding-top: 45px; padding-bottom: 48px; }
+.ed-notes-back { display: inline-block; margin-bottom: 40px; color: var(--muted); font-size: 12px; text-decoration: none; }
+.ed-note-article-head { max-width: 790px; margin: 0 auto 42px; }
+.ed-note-article-head h1 { margin: 20px 0 22px; font: normal clamp(48px, 7vw, 82px)/.98 Georgia, "Iowan Old Style", serif; letter-spacing: -.06em; }
+.ed-note-dek { max-width: 690px; margin-bottom: 28px; color: var(--muted); font: 20px/1.5 Georgia, "Iowan Old Style", serif; }
+.ed-note-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.ed-note-body { max-width: 660px; margin: 0 auto; color: var(--ink); font: 17px/1.75 Georgia, "Iowan Old Style", serif; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.ed-note-body > :first-child { margin-top: 0; }
+.ed-note-body h2 { margin: 34px 0 12px; font: normal 30px/1.15 Georgia, "Iowan Old Style", serif; letter-spacing: -.04em; }
+.ed-note-body p { margin: 0 0 18px; }
+.ed-note-body a { color: var(--hot); text-decoration: underline; text-underline-offset: 3px; }
+.ed-note-body a svg { display: inline; margin-left: 3px; vertical-align: -2px; }
+.ed-note-code { max-width: 100%; margin: 22px 0; padding: 18px 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--tile); color: var(--ink); font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; }
+.ed-note-code code { white-space: pre; }
+.ed-note-sources { margin: 24px 0; padding: 15px 18px; border-left: 2px solid var(--hot); background: var(--tile); font: 12px/1.6 Arial, Helvetica, sans-serif; }
+.ed-note-sources strong { display: block; margin-bottom: 5px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.ed-note-sources ul { margin: 0; padding-left: 17px; }
+.ed-note-demo-foot { max-width: 660px; margin: 24px auto 0; color: var(--muted); font-size: 11px; }
+.ed-note-adjacent { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line); font: 15px/1.4 Georgia, "Iowan Old Style", serif; }
+.ed-note-adjacent a { color: var(--ink); text-decoration: none; }
+.ed-note-adjacent a:last-child { text-align: right; }
+.ed-note-adjacent span { display: block; margin-bottom: 7px; color: var(--muted); font: 10px Arial, Helvetica, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .ed-notes-wrap { padding-right: 22px; padding-left: 22px; }
+  .ed-notes-index { padding-top: 48px; padding-bottom: 36px; }
+  .ed-notes-intro { grid-template-columns: 1fr; gap: 18px; padding-bottom: 28px; }
+  .ed-notes-intro h1 { font-size: 72px; }
+  .ed-notes-intro-copy { max-width: 360px; font-size: 14px; }
+  .ed-notes-controls { display: block; padding: 17px 0 8px; }
+  .ed-notes-categories { gap: 6px; }
+  .ed-note-chip { padding: 7px 10px; font-size: 10px; }
+  .ed-notes-search-wrap { width: 100%; margin-top: 10px; }
+  .ed-note-row { grid-template-columns: 64px minmax(0, 1fr) 18px; gap: 10px; min-height: 99px; padding: 15px 0; }
+  .ed-note-date { font-size: 9px; }
+  .ed-note-row-title { font-size: 23px; line-height: 1.12; }
+  .ed-note-summary { font-size: 11px; }
+  .ed-note-meta { display: none; }
+  .ed-note-mobile-meta { display: block; margin-top: 9px; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+  .ed-note-arrow { grid-column: 3; grid-row: 1; }
+  .ed-note-article { padding-top: 27px; padding-bottom: 36px; }
+  .ed-notes-back { margin-bottom: 28px; }
+  .ed-note-article-head { margin-bottom: 30px; }
+  .ed-note-article-head h1 { margin: 16px 0; font-size: 48px; line-height: 1.02; }
+  .ed-note-dek { font-size: 18px; line-height: 1.45; }
+  .ed-note-body { font-size: 16px; line-height: 1.7; }
+  .ed-note-body h2 { font-size: 27px; }
+  .ed-note-code { padding: 14px 12px; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ed-note-code code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ed-note-sources { font-size: 11px; }
+  .ed-note-adjacent { gap: 14px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .ed-notes-wrap { padding-right: 17px; padding-left: 17px; }
+  .ed-notes-intro h1 { font-size: 63px; }
+  .ed-note-article-head h1 { font-size: 43px; }
+  .ed-note-row { grid-template-columns: 54px minmax(0, 1fr) 16px; gap: 8px; }
+  .ed-note-row-title { font-size: 21px; }
+  .ed-note-chip { padding-right: 8px; padding-left: 8px; }
+}
 .ed-roll-row .ed-roll-letter {
   --letter-roll: clamp(0, calc(var(--roll-progress, 0) * 1.55 - var(--i) * 0.055), 1);
   height: auto;
