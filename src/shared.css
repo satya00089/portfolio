@@ -356,6 +356,16 @@ button:focus-visible,
   line-height: 1.7;
 }
 
+.cli-markdown > :first-child { margin-top: 0; }
+.cli-markdown > :last-child { margin-bottom: 0; }
+.cli-markdown p { margin: 0 0 .75rem; white-space: pre-wrap; }
+.cli-markdown ul,
+.cli-markdown ol { margin: .4rem 0 .75rem 1.25rem; padding: 0; }
+.cli-markdown li { padding-left: .2rem; }
+.cli-markdown strong { font-weight: 700; }
+.cli-markdown code { padding: .08em .3em; border: 1px solid var(--cli-line); border-radius: 3px; background: var(--cli-surface); }
+.cli-markdown pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .cli-input-row {
   min-height: 62px;
   border-top: 1px solid var(--cli-line);
