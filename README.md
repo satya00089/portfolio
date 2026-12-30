@@ -19,53 +19,54 @@ A modern, responsive portfolio website built with React, TypeScript, and Tailwin
 
 ## ✨ Features
 
-- **Interactive Portfolio**: Showcase your projects with modal views and detailed descriptions
+- **Interactive Portfolio**: Showcase your projects with case studies, interactive architecture flows, and directly shareable project pages
+- **Configurable Selected Work**: Choose how many projects to feature and arrange them by priority
 - **Dynamic Resume**: Interactive resume page with print functionality
 - **CLI Resume**: Terminal-style resume interface for a unique user experience
-- **Skills Visualization**: Circular progress bars and interactive skill displays
+- **Skills Visualization**: Editorial skills grid and interactive GitHub contribution city
 - **Theme Support**: Dark/Light theme toggle with smooth transitions
 - **Smooth Animations**: Powered by Framer Motion for engaging UI interactions
 - **Markdown Support**: Project descriptions rendered with GitHub-flavored markdown
 - **Contact Form**: Interactive contact form for visitor inquiries
 - **Responsive Design**: Fully responsive across all device sizes
-- **Scroll Enhancements**: Progress bar and scroll-to-top functionality
+- **Scroll Enhancements**: Scroll-driven reveals and resume progress bar
 
 ## 🚀 Use this as your own portfolio
 
-This repository is intended to be a ready-to-customize portfolio template. There are two easy ways to get started:
-
-### Option A — Use the GitHub "Use this template" button
-
-1. On the GitHub page for this repo click the **"Use this template"** button
-2. Create a new repository under your account
-3. Clone your new repo locally and follow the quick-start checklist below
-
-### Option B — Clone directly
+Use GitHub's **Use this template** button (or clone the repository), then:
 
 ```bash
-git clone https://github.com/satya00089/portfolio.git my-portfolio
-cd my-portfolio
-npm install
+npm ci
+npm run init:portfolio -- --wizard
+# Or use the non-interactive starter: npm run init:portfolio -- --replace
 npm run dev
 ```
 
-Quick start (do these first)
+The guided wizard collects your public profile details, shows the generated configuration for confirmation, and offers to start a local preview. It never publishes. The non-interactive starter remains available for editing by hand. The initialization command backs up the two existing configuration files and GitHub calendar in the ignored `.portfolio-backup/` directory, replaces the profile with an editable fictional starter and clears the old calendar, and switches assets to `public-template/`. Your new site will not serve the original author's portrait, résumé, screenshots or contact/AI services. It does not deploy anything.
 
-- Open `src/config/portfolioData.ts` and replace the sample data with your name, bio, links, and projects — this is the single most important file to customize.
-- Replace social/profile links and contact details.
-- Update or remove example projects (the `projects` array) and add your screenshots or links.
-- (Optional) Add preview images in `public/` named `preview-home.png`, `preview-projects.png`, `preview-cli.png` so the GitHub template page renders them.
-- If you plan to deploy to GitHub Pages, update `package.json` -> `homepage` and `vite.config.ts` -> `base`.
+### Customize two files, not components
 
-Why `src/config/portfolioData.ts`?
+| File | What to change |
+| --- | --- |
+| `src/config/siteSettings.json` | Your name, role, location/coordinates/time zone, hero text, career start month, GitHub username, favicon, PDF, URL, base path, asset folder, and optional Atlas/GitHub City sections |
+| `src/config/portfolioData.ts` | Your photo, email and social links, projects and covers, experience, education, certifications, skills |
 
-All site content (projects, skills, education, experience, and basic profile info) is driven by `src/config/portfolioData.ts`. Editing that file is the fastest way to make this site yours.
+Place your own portrait (prefer a transparent PNG or WebP), project images, favicon and optional résumé PDF in `public-template/`, and reference their filenames in the configuration. Add your own project and experience content before publishing. In each project, the optional `caseStudy` object supports `problem`, `role`, `decisions`, `outcome`, and an optional `architecture` with a caption and interactive steps. Keep the case study factual; omit the field entirely for ordinary project details. Use a unique, stable project `id` to generate its own shareable HashRouter URL (for example `/#/work/my-project` on a root domain, or `/your-repo/#/work/my-project` on GitHub Pages). This enables refresh and direct links without server-side route rewrites. Set `previewVideo` to a self-hosted silent recording if desired, keep `image` as its local poster, and provide `previewCaption` to identify recorded or illustrative content. Playback is user controlled. The sample omits the original custom portrait mask; a new portrait does not need a custom SVG mask. Set `resumePdf` to an empty string to hide PDF links.
 
-## ☁️ One-click Deploy
+If you used the wizard, the Atlas starts disabled because the wizard does not guess geographic coordinates. To enable it, set the correct coordinates and time zone and turn on `features.atlas`. Set your public GitHub username in `siteSettings.json`, then run `npm run refresh:github`. The city displays only a matching username's snapshot; it never renders someone else's contributions. Leave it empty or set `features.githubCity` to false to hide it. Change `location.latitude` and `location.longitude` to move the map marker, or disable the Atlas. Update the ordered `projects` array and `projectDisplay.featuredCount` to choose Featured Work; add `cover` if you want an editorial browser-frame screenshot (see [Project artwork](docs/PROJECT_ARTWORK.md)).
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/satya00089/portfolio)
+**Contact and CLI work without backend setup.** The local CLI reads your own résumé data. The contact form opens the visitor's email application if no mail API is supplied. If you operate compatible APIs, copy `.env.example` to `.env.local` and set `VITE_BACKEND_API_URL` and/or `VITE_MAIL_API_URL`. These are public browser-visible URLs. Never store credentials in Vite variables. The original demo endpoints are restricted in the client to the original published site; they are not passed to other templates.
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/satya00089/portfolio)
+### Deployment
+
+- Set `url` to your published website and `basePath` to `/` for a root domain (Vercel/Netlify or a GitHub user site) or `/your-repo/` for GitHub project Pages.
+- For GitHub Pages, use the repository's existing workflow, enable Pages with the `gh-pages` branch as the source, and push your configuration to main. The workflow refuses to deploy uninitialized copies of the demo.
+- For hosts outside GitHub, build command: `npm run build`; output directory: `dist`. Set public endpoint variables only if you operate those services.
+- Run `npm run build` and `npm run lint` locally before publishing.
+
+## ☁️ Deploy your customized repository
+
+After initialization and personalization, import your own repository into Vercel or Netlify and use the Vite build settings above. Do not deploy a direct copy of the demo before updating your profile.
 
 ## 🛠️ Tech Stack
 
@@ -86,8 +87,6 @@ All site content (projects, skills, education, experience, and basic profile inf
 ### Additional Libraries
 
 - **React Markdown** - Markdown rendering
-- **React Circular Progressbar** - Skill visualization
-- **React Scroll** - Smooth scrolling functionality
 - **GitHub Markdown CSS** - GitHub-style markdown styling
 
 ## 📁 Project Structure
@@ -95,23 +94,26 @@ All site content (projects, skills, education, experience, and basic profile inf
 ```
 src/
 ├── components/          # Reusable UI components
-│   ├── shared/         # Shared components (Header, Footer, etc.)
+│   ├── shared/         # Shared footer and scroll progress
 │   └── resume/         # Resume-specific components
 ├── pages/              # Page components
 │   ├── PortfolioPage.tsx
 │   └── ResumePage.tsx
 ├── config/             # Configuration files
+│   ├── siteSettings.json
 │   └── portfolioData.ts
 ├── context/            # React contexts (Theme)
 ├── types/              # TypeScript type definitions
 └── assets/             # Static assets
 ```
 
+Project visual customization guidance lives in `docs/PROJECT_ARTWORK.md`.
+
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js 22 (recommended; Vite 7 requires a supported modern Node version)
 - npm or yarn package manager
 
 ### Installation
@@ -169,8 +171,8 @@ Tailwind configuration can be modified in `tailwind.config.js`.
 
 This project is configured for deployment to GitHub Pages:
 
-1. Update the `homepage` field in `package.json` with your GitHub Pages URL
-2. Update the `base` field in `vite.config.ts` to match your repository name
+1. Set `url` and `basePath` in `src/config/siteSettings.json`
+2. Initialize and personalize your portfolio as described above
 3. Run the deployment command:
 
 ```bash
@@ -179,7 +181,7 @@ npm run deploy
 
 ## 📄 License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is open source and available under the [MIT License](LICENSE.md).
 
 ## 👤 Author
 
@@ -195,3 +197,7 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 ---
 
 Built with ❤️ using React + TypeScript + Vite
+
+### GitHub City data
+
+Run `npm run refresh:github` to refresh the public rolling-year contribution calendar (uses the configured `githubUsername`; a temporary override only displays if it matches the configuration). Existing GitHub Pages deployments attempt this refresh before building; if GitHub is temporarily unavailable, the checked-in snapshot remains in place and the city displays its actual date range. No extra scheduled Actions runs or private contribution tokens are required.

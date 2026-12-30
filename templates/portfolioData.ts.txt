@@ -1,0 +1,67 @@
+import type { Portfolio } from "../types/portfolio";
+import site from "./siteSettings.json";
+import { asset } from "./site";
+
+const [year, month] = site.careerStart.split("-").map(Number);
+const now = new Date();
+export const EXPERIENCE_YEARS = `${Math.max(0, Math.floor(((now.getUTCFullYear() - year) * 12 + now.getUTCMonth() + 1 - month) / 12))}+`;
+
+export const PORTFOLIO_INFO: Portfolio = {
+  meta: {
+    locale: site.locale,
+    url: site.url || undefined,
+    pdf: site.resumePdf ? asset(site.resumePdf) : undefined,
+  },
+  personal: {
+    name: site.name,
+    title: site.title,
+    headline: site.headline,
+    // Add a transparent portrait to public-template/ and uncomment:
+    // avatar: { url: "portrait.webp", label: "Portrait" },
+    summary: "I build dependable web applications and APIs.",
+    contact: {
+      location: site.location.label,
+      website: site.url || undefined,
+      email: site.contactEmail || undefined,
+      // Add your other social links here.
+      socials: site.githubUsername ? [{ label: "GitHub", url: `https://github.com/${site.githubUsername}`, icon: "SiGithub" }] : [],
+    },
+  },
+  highlights: ["Build accessible and maintainable software"],
+  skills: [
+    { title: "Frontend", skills: [{ name: "React" }, { name: "TypeScript" }] },
+    { title: "Backend", skills: [{ name: "Node.js" }, { name: "REST APIs" }] },
+  ],
+  experience: [
+    { id: "example-role", title: "Software Engineer", company: "Example organisation", date: { start: "2022-01", present: true }, summary: "Replace this sample with your work experience." },
+  ],
+  projectDisplay: { featuredCount: 3 },
+  projects: [
+    {
+      id: "example-project",
+      title: "Example project",
+      short: "Replace this sample with one of your own builds.",
+      description: "Explain the problem, the design decisions and the outcome.",
+      caseStudy: {
+        problem: "Describe a real problem the project solves.",
+        role: "Explain your own responsibilities.",
+        decisions: [{ title: "Key decision", detail: "Explain the trade-off and why you chose it." }],
+        outcome: "Describe the actual result without inventing metrics.",
+        architecture: {
+          caption: "Example only; replace these steps with your own project flow.",
+          steps: [
+            { label: "Input", technology: "UI", detail: "Describe the starting point." },
+            { label: "Process", technology: "Application logic", detail: "Explain how the input is handled." },
+            { label: "Output", technology: "Result", detail: "Describe what the user receives." },
+          ],
+        },
+      },
+      tags: ["React", "TypeScript"],
+      image: asset("example-project.svg"),
+      imageAlt: "A schematic example project preview",
+    },
+  ],
+  clientWork: { projects: [] },
+  education: [],
+  certifications: [],
+};

@@ -8,10 +8,6 @@
 
 /* ---------- Basic building blocks ---------- */
 
-export type TagColors = {
-  [tag: string]: string;
-};
-
 export type DateRange = {
   start?: string; // "2022-06", "Jun 2022", etc.
   end?: string; // "2024-03" or "Present"
@@ -53,6 +49,7 @@ export type Personal = {
   hero?: {
     summary?: string; // concise hero paragraph
     subtitle?: string; // short subtitle under name
+    portraitMask?: { viewBox: string; width: number; height: number; path: string };
   };
   contact?: Contact;
 };
@@ -89,14 +86,29 @@ export type ProjectLink = {
   icon?: string; // optional icon name
 };
 
+export type CaseStudy = {
+  problem: string;
+  role: string;
+  decisions: { title: string; detail: string }[];
+  outcome: string;
+  architecture?: { caption: string; steps: { label: string; technology: string; detail: string }[] };
+};
+
 export type Project = {
   id?: string;
   title: string;
-  short?: string; // one-line description
+  short?: string; // concise card description
   description?: string; // longer description, markdown ok
+  caseStudy?: CaseStudy; // optional editorial case study, independent of card artwork
   tags?: string[]; // technologies / categories
   image?: string; // preview image path
+  imageAlt?: string; // accessible description of the project preview
+  previewVideo?: string; // optional silent, user-controlled recording
+  previewCaption?: string;
+  logo?: string; // optional authentic project logo URL/path
+  artwork?: string; // optional Wabi-Sabi background artwork behind the preview
   imageFit?: "cover" | "contain";
+  cover?: { file: string; width: number; height: number; wide?: boolean; category: string; caption: string; alt: string; address: string };
   href?: string; // live url (for playground)
   links?: ProjectLink[]; // alternate links
   date?: DateRange | string;
@@ -152,7 +164,17 @@ export type Portfolio = {
   highlights?: string[]; // short bullets like "Open to remote roles" etc.
   skills?: SkillGroup[]; // grouped skills
   experience?: Role[]; // work history
+  projectDisplay?: {
+    featuredCount?: number; // number of ordered projects shown before “More projects”
+    heading?: string;
+    intro?: string;
+  };
   projects?: Project[]; // portfolio projects
+  clientWork?: {
+    heading?: string;
+    intro?: string;
+    projects?: Project[];
+  };
   education?: Education[];
   certifications?: Certification[];
   extras?: {

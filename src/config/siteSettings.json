@@ -1,0 +1,52 @@
+{
+  "name": "Satya Subudhi",
+  "title": "Senior Full Stack Developer",
+  "headline": "Python \u00b7 React \u00b7 Agentic AI \u00b7 Cloud Engineering",
+  "description": "Satya Subudhi builds enterprise cloud platforms, scalable full-stack web applications, and agentic AI systems with Python, React, TypeScript, AWS and Azure.",
+  "url": "https://satya00089.github.io/portfolio",
+  "basePath": "/portfolio/",
+  "locale": "en-US",
+  "favicon": "fav.png",
+  "resumePdf": "resume.pdf",
+  "careerStart": "2018-03",
+  "githubUsername": "satya00089",
+  "location": {
+    "label": "Bengaluru, India",
+    "short": "Bengaluru, IN",
+    "latitude": 12.97,
+    "longitude": 77.59,
+    "timezone": "UTC +05:30"
+  },
+  "hero": {
+    "role": "INDEPENDENT BUILDER / FULL STACK",
+    "firstWord": "ENGINEER",
+    "secondWord": "PORTFOLIO",
+    "introLead": "I build things",
+    "introSecond": "that",
+    "introEmphasis": "work.",
+    "description": "From the first pixel to the last mile of infrastructure. I build enterprise platforms, AI agents, and useful products.",
+    "captionRole": "ENGINEER",
+    "stack": "REACT / PYTHON / AI / CLOUD",
+    "metricValue": "2",
+    "metricLabel": "Cloud ecosystems"
+  },
+  "atlas": {
+    "description": "My base is Bengaluru. My work spans the interface, the cloud, and the systems in between.",
+    "areas": [
+      "Design & architecture",
+      "Full-stack development",
+      "Cloud & AI engineering"
+    ]
+  },
+  "workIntro": "Products I've designed and built across system design, AI test automation, learning, and cloud infrastructure. Explore the details behind each one.",
+  "features": {
+    "atlas": true,
+    "githubCity": true
+  },
+  "demoIntegrations": {
+    "siteUrl": "https://satya00089.github.io/portfolio",
+    "ragApiUrl": "https://portfolio-rag-tau.vercel.app",
+    "mailApiUrl": "https://mail-service-nine.vercel.app"
+  },
+  "assetDirectory": "public"
+}

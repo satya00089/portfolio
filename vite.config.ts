@@ -1,11 +1,27 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import site from "./src/config/siteSettings.json";
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] ?? char));
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  base: "/portfolio/",
+  plugins: [react(), tailwindcss(), {
+    name: "portfolio-site-metadata",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        return html
+          .replace("<html lang=\"en\">", `<html lang="${escapeHtml(site.locale)}">`)
+          .replace("<title>Portfolio</title>", `<title>${escapeHtml(site.name)} | ${escapeHtml(site.title)}</title>`)
+          .replace('content="Developer portfolio"', `content="${escapeHtml(site.description)}"`)
+          .replace('href="/favicon-placeholder.svg"', `href="/${escapeHtml(site.favicon || "favicon-placeholder.svg")}"`);
+      },
+    },
+  }],
+  base: site.basePath,
+  publicDir: site.assetDirectory,
   build: {
     outDir: "dist",
     // Increase warning threshold so we can focus on meaningful bundle sizes in this project

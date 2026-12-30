@@ -18,7 +18,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       // SonarQube will be satisfied because we don't ignore the exception.
       // Logging is lightweight and useful for debugging in dev.
       // In production you might route to a telemetry sink instead.
-      // eslint-disable-next-line no-console
       console.warn("Failed to read persisted theme:", err);
       return false;
     }
@@ -32,7 +31,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       localStorage.setItem("theme", dark ? "dark" : "light");
     } catch (err) {
       // log errors when persisting theme
-      // eslint-disable-next-line no-console
       console.warn("Failed to persist theme:", err);
     }
 
