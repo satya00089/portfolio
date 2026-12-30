@@ -3,6 +3,8 @@ import type { Portfolio } from "../types/portfolio";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
 
 import { ragApiUrl } from "../config/site";
+import { useNavigate } from "react-router-dom";
+import { fieldNotes, notePath } from "../content/fieldNotes";
 
 const API_URL = ragApiUrl;
 
@@ -43,6 +45,7 @@ function JumpingDots({ className = "" }: { className?: string }) {
 }
 
 export default function CLIResume({ open = false, onClose }: Props) {
+  const navigate = useNavigate();
   const [visible, setVisible] = useState(open);
   const [minimized, setMinimized] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -154,6 +157,9 @@ export default function CLIResume({ open = false, onClose }: Props) {
               "whoami — Name & title",
               "skills — Show grouped skills",
               "projects — List featured projects",
+              "notes — List published Field Notes",
+              "note <slug> — Open a published Field Note",
+              "ask <question> — Ask about the résumé or published notes",
               "experience — List work roles (ids shown)",
               "role <id> — Show role detail",
               "open <id|resume> — Open project/role/resume in new tab",
@@ -210,6 +216,40 @@ export default function CLIResume({ open = false, onClose }: Props) {
           }
           await typeOut(`\nOpen a project: open <project-id>\n`);
           break;
+        case "notes":
+          if (fieldNotes.length === 0) {
+            await typeOut("No Field Notes have been published yet.\n");
+            break;
+          }
+          for (const note of fieldNotes) {
+            await typeOut(`${note.slug}: ${note.title} (${note.category})\n`, 6);
+          }
+          await typeOut("\nOpen a note: note <slug>\n");
+          break;
+        case "note": {
+          const slug = args[0];
+          const found = fieldNotes.find((item) => item.slug === slug);
+          if (!found) {
+            await typeOut("That note is not published. Use 'notes' to list available notes.\n");
+            break;
+          }
+          handleClose();
+          navigate(notePath(found.slug));
+          break;
+        }
+        case "ask": {
+          const question = cmd.slice(base.length).trim();
+          if (!question) {
+            await typeOut("Usage: ask <question>\n");
+            break;
+          }
+          if (!API_URL) {
+            await typeOut("The assistant API is not configured. Local résumé and notes commands still work.\n");
+            break;
+          }
+          await askAssistant(question);
+          break;
+        }
         case "experience":
           if (!resumeData.experience || resumeData.experience.length === 0) {
             await typeOut("No experience entries.\n");
@@ -357,23 +397,31 @@ export default function CLIResume({ open = false, onClose }: Props) {
             await typeOut(`Unknown command: ${cmd}. Type help for available commands.\n`);
             break;
           }
-          setProcessing(true);
-          try {
-            const resp = await queryRagApi(cmd);
-            setProcessing(false);
-            if (resp?.answer) {
-              const out = resp.answer;
-              await typeOut("🤖\t" + out + "\n", 6);
-            } else {
-              await typeOut(`Unknown command: ${cmd}\n`);
-            }
-          } catch (err) {
-            await typeOut(`Error querying API: ${(err as Error).message}\n`);
-          }
+          await askAssistant(cmd);
           break;
       }
     } catch (err) {
       await typeOut(`Error: ${(err as Error).message}\n`);
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  async function askAssistant(question: string) {
+    setProcessing(true);
+    try {
+      const resp = await queryRagApi(question);
+      if (typeof resp?.answer !== "string" || !resp.answer.trim()) {
+        await typeOut("The assistant could not produce an answer. Local commands still work.\n");
+        return;
+      }
+      await typeOut("🤖\t" + resp.answer.trim() + "\n", 6);
+      if (Array.isArray(resp.sources) && resp.sources.length) {
+        const citations = resp.sources.filter((source: { id?: unknown; title?: unknown }) => typeof source.id === "string" && typeof source.title === "string");
+        if (citations.length) await typeOut("Sources: " + citations.map((source: { id: string; title: string }) => `${source.title} (${source.id})`).join(" · ") + "\n", 6);
+      }
+    } catch {
+      await typeOut("Assistant unavailable right now. Local résumé and notes commands still work.\n");
     } finally {
       setProcessing(false);
     }
@@ -411,6 +459,9 @@ export default function CLIResume({ open = false, onClose }: Props) {
         "about",
         "skills",
         "projects",
+        "notes",
+        "note",
+        "ask",
         "experience",
         "role",
         "open",
@@ -452,13 +503,20 @@ export default function CLIResume({ open = false, onClose }: Props) {
 
   async function queryRagApi(q: string) {
     const url = `${API_URL.replace(/\/$/, "")}/api/query`;
-    const resp = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q }),
-    });
-    const json = await resp.json();
-    return json;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12_000);
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q: q.slice(0, 1000) }),
+        signal: controller.signal,
+      });
+      if (!resp.ok) throw new Error("Assistant request failed");
+      return await resp.json();
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }
 
   if (!visible) return null;

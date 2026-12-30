@@ -451,8 +451,9 @@ function PortfolioContent() {
   const root = useRef<HTMLDivElement>(null);
   const location = useLocation();
   useEffect(() => {
-    if ((location.state as { scrollTo?: string } | null)?.scrollTo !== "projects") return;
-    const frame = requestAnimationFrame(() => scrollToSection("projects", true));
+    const target = (location.state as { scrollTo?: string } | null)?.scrollTo;
+    if (!target || !["about", "projects", "approach", "atlas", "skills", "contact"].includes(target)) return;
+    const frame = requestAnimationFrame(() => scrollToSection(target, true));
     return () => cancelAnimationFrame(frame);
   }, [location.key, location.state]);
   useEffect(() => {
@@ -554,6 +555,9 @@ function PortfolioContent() {
               {label}
             </a>
           ))}
+          <Link to="/notes" aria-current={location.pathname.startsWith("/notes") ? "page" : undefined}>
+            Field Notes
+          </Link>
         </nav>
         <div className="ed-header-actions">
           <button
