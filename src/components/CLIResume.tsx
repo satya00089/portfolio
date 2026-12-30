@@ -3,8 +3,8 @@ import type { Portfolio } from "../types/portfolio";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
 
 import { ragApiUrl } from "../config/site";
-import { useNavigate } from "react-router-dom";
-import { fieldNotes, notePath } from "../content/fieldNotes";
+import { Link, useNavigate } from "react-router-dom";
+import { fieldNotes, publishedFieldNotes, notePath } from "../content/fieldNotes";
 
 const API_URL = ragApiUrl;
 
@@ -14,7 +14,7 @@ const resumeData: Portfolio = PORTFOLIO_INFO;
 type HistoryItem = {
   kind: "cmd" | "out";
   text: string;
-  meta?: { id?: string };
+  meta?: { id?: string; sources?: Array<{ label: string; slug?: string }> };
 };
 
 /* ---------- JumpingDots: small animated loader using Tailwind animate-bounce ---------- */
@@ -417,8 +417,17 @@ export default function CLIResume({ open = false, onClose }: Props) {
       }
       await typeOut("🤖\t" + resp.answer.trim() + "\n", 6);
       if (Array.isArray(resp.sources) && resp.sources.length) {
-        const citations = resp.sources.filter((source: { id?: unknown; title?: unknown }) => typeof source.id === "string" && typeof source.title === "string");
-        if (citations.length) await typeOut("Sources: " + citations.map((source: { id: string; title: string }) => `${source.title} (${source.id})`).join(" · ") + "\n", 6);
+        const references = resp.sources.flatMap((source: { kind?: unknown; slug?: unknown }) => {
+          if (source.kind === "field-note" && typeof source.slug === "string") {
+            const known = publishedFieldNotes.find((note) => note.slug === source.slug);
+            return known ? [{ label: known.title, slug: known.slug }] : [];
+          }
+          return source.kind === "resume" ? [{ label: "Public résumé (local reference)" }] : [];
+        });
+        if (references.length) {
+          await typeOut("Retrieved reference evidence (not claim-level citation IDs):\n", 6);
+          setHistory((items) => [...items, { kind: "out", text: "", meta: { sources: references } }]);
+        }
       }
     } catch {
       await typeOut("Assistant unavailable right now. Local résumé and notes commands still work.\n");
@@ -489,15 +498,14 @@ export default function CLIResume({ open = false, onClose }: Props) {
           </div>
         );
       }
-      return (
-        <pre
-          key={i}
-          className="whitespace-pre-wrap leading-relaxed"
-          style={{ color: "var(--text)", margin: 0 }}
-        >
-          {h.text}
-        </pre>
-      );
+      return <React.Fragment key={i}>
+        {h.text && <pre className="whitespace-pre-wrap leading-relaxed" style={{ color: "var(--text)", margin: 0 }}>{h.text}</pre>}
+        {h.meta?.sources && <ul className="cli-source-list" aria-label="Retrieved reference sources">
+          {h.meta.sources.map((source, index) => <li key={`${source.slug ?? "resume"}-${index}`}>
+            {source.slug ? <Link to={notePath(source.slug)} onClick={handleClose}>{source.label}</Link> : <span>{source.label}</span>}
+          </li>)}
+        </ul>}
+      </React.Fragment>;
     });
   }
 

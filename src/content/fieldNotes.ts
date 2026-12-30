@@ -50,11 +50,11 @@ function isNote(value: unknown): value is FieldNote {
   });
 }
 
-const rawPublished = Array.isArray(noteConfig.notes) ? noteConfig.notes : [];
-const published = rawPublished.filter(isNote);
+const rawPublished: unknown[] = Array.isArray(noteConfig.notes) ? noteConfig.notes : [];
+export const publishedFieldNotes = rawPublished.filter(isNote);
 const useDemo = import.meta.env.DEV && import.meta.env.VITE_FIELD_NOTES_DEMO === "true";
 
-export const fieldNotes = [...(useDemo ? exampleFieldNotes : published)].sort((a, b) =>
+export const fieldNotes = [...(useDemo ? exampleFieldNotes : publishedFieldNotes)].sort((a, b) =>
   b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
 );
 export const fieldNotesAreDemo = useDemo;

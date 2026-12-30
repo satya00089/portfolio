@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Menu, Moon, Sun, X, ArrowUpRight } from "lucide-react";
+import { Menu, Moon, Sun, X, ArrowUpRight, Search } from "lucide-react";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { useTheme } from "../context/ThemeContext";
 import { monogram, nameParts, site } from "../config/site";
@@ -108,7 +108,7 @@ function NotesIndex() {
         <label className="ed-notes-search-wrap">
           <span className="ed-sr">Search published notes</span>
           <input className="ed-notes-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search notes" />
-          <span aria-hidden="true">↗</span>
+          <Search size={17} aria-hidden="true" />
         </label>
       </div>
       {filtered.length > 0 ? (
