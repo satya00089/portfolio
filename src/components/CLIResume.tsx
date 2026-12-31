@@ -6,6 +6,7 @@ import { ragApiUrl } from "../config/site";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { fieldNotes, publishedFieldNotes, notePath } from "../content/fieldNotes";
+import CliCompanion from "./CliCompanion";
 
 const API_URL = ragApiUrl;
 
@@ -16,35 +17,9 @@ type HistoryItem = {
   kind: "cmd" | "out";
   text: string;
   format?: "markdown";
+  assistant?: boolean;
   meta?: { id?: string; sources?: Array<{ label: string; slug?: string }> };
 };
-
-/* ---------- JumpingDots: small animated loader using Tailwind animate-bounce ---------- */
-function JumpingDots({ className = "" }: { className?: string }) {
-  // three dots with staggered animation delays
-  return (
-    <>
-      <span className="pr-1">🤖</span>
-      <span
-        className={`inline-flex items-center gap-1 ${className}`}
-        aria-hidden
-      >
-        <span
-          className="w-1.5 h-1.5 rounded-full animate-bounce"
-          style={{ background: "var(--brand)", animationDelay: "0s" }}
-        />
-        <span
-          className="w-1.5 h-1.5 rounded-full animate-bounce"
-          style={{ background: "var(--brand)", animationDelay: "0.12s" }}
-        />
-        <span
-          className="w-1.5 h-1.5 rounded-full animate-bounce"
-          style={{ background: "var(--brand)", animationDelay: "0.24s" }}
-        />
-      </span>
-    </>
-  );
-}
 
 export default function CLIResume({ open = false, onClose }: Props) {
   const navigate = useNavigate();
@@ -102,10 +77,15 @@ export default function CLIResume({ open = false, onClose }: Props) {
   }, [visible, handleClose]);
 
   /* ---------------- typewriter helper ---------------- */
-  async function typeOut(text: string, speed = 18, format?: HistoryItem["format"]) {
+  async function typeOut(
+    text: string,
+    speed = 18,
+    format?: HistoryItem["format"],
+    assistant = false,
+  ) {
     return new Promise<void>((resolve) => {
       const id = Math.random().toString(36).slice(2);
-      setHistory((h) => [...h, { kind: "out", text: "", format, meta: { id } }]);
+      setHistory((h) => [...h, { kind: "out", text: "", format, assistant, meta: { id } }]);
       let i = 0;
       function step() {
         i++;
@@ -417,7 +397,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
         await typeOut("The assistant could not produce an answer. Local commands still work.\n");
         return;
       }
-      await typeOut("🤖\t" + resp.answer.trim() + "\n", 6, "markdown");
+      await typeOut(resp.answer.trim() + "\n", 6, "markdown", true);
       if (Array.isArray(resp.sources) && resp.sources.length) {
         const references = resp.sources.flatMap((source: { kind?: unknown; slug?: unknown }) => {
           if (source.kind === "field-note" && typeof source.slug === "string") {
@@ -501,11 +481,18 @@ export default function CLIResume({ open = false, onClose }: Props) {
         );
       }
       return <React.Fragment key={i}>
-        {h.text && (h.format === "markdown" ? (
-          <div className="cli-markdown leading-relaxed" style={{ color: "var(--text)" }}>
-            <ReactMarkdown components={{ a: ({ children }) => <span>{children}</span> }}>{h.text}</ReactMarkdown>
+        {h.format === "markdown" ? (
+          <div className="cli-assistant-response">
+            {h.assistant && <CliCompanion className="cli-assistant-response__icon" />}
+            {h.text && <div className="cli-markdown leading-relaxed" style={{ color: "var(--text)" }}>
+              <ReactMarkdown components={{ a: ({ children }) => <span>{children}</span> }}>{h.text}</ReactMarkdown>
+            </div>}
           </div>
-        ) : <pre className="whitespace-pre-wrap leading-relaxed" style={{ color: "var(--text)", margin: 0 }}>{h.text}</pre>)}
+        ) : (
+          <pre className="whitespace-pre-wrap leading-relaxed" style={{ color: "var(--text)", margin: 0 }}>
+            {h.text}
+          </pre>
+        )}
         {h.meta?.sources && <ul className="cli-source-list" aria-label="Retrieved reference sources">
           {h.meta.sources.map((source, index) => <li key={`${source.slug ?? "resume"}-${index}`}>
             {source.slug ? <Link to={notePath(source.slug)} onClick={handleClose}>{source.label}</Link> : <span>{source.label}</span>}
@@ -641,7 +628,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
                 }}
               >
                 {renderHistory()}
-                {processing && <JumpingDots className="ml-2" />}
+                {processing && <CliCompanion state="thinking" className="ml-2" />}
               </div>
             ) : (
               <div
