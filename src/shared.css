@@ -366,6 +366,47 @@ button:focus-visible,
 .cli-markdown code { padding: .08em .3em; border: 1px solid var(--cli-line); border-radius: 3px; background: var(--cli-surface); }
 .cli-markdown pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
+.cli-assistant-response {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  min-width: 0;
+}
+
+.cli-assistant-response__icon {
+  flex: none;
+  margin-top: .12em;
+}
+
+.cli-companion {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: -.2em;
+  overflow: visible;
+}
+
+.cli-companion--thinking {
+  animation: cli-companion-float 1.6s ease-in-out infinite;
+}
+
+.cli-companion--thinking .cli-companion__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cli-companion-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes cli-companion-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+
+@keyframes cli-companion-dot {
+  0%, 100% { opacity: .72; transform: scale(.86); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
 .cli-input-row {
   min-height: 62px;
   border-top: 1px solid var(--cli-line);
@@ -520,6 +561,11 @@ footer svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cli-companion--thinking,
+  .cli-companion--thinking .cli-companion__dot {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
