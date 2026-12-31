@@ -45,7 +45,7 @@
   },
   "demoIntegrations": {
     "siteUrl": "https://satya00089.github.io/portfolio",
-    "ragApiUrl": "https://portfolio-rag-tau.vercel.app",
+    "ragApiUrl": "https://2y8yz02dfa.execute-api.ap-south-1.amazonaws.com",
     "mailApiUrl": "https://mail-service-nine.vercel.app"
   },
   "assetDirectory": "public"

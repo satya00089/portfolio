@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "refresh:github": "node scripts/fetch-github.mjs",
     "lint": "eslint .",
+    "sync:public-resume": "node scripts/sync-public-resume.mjs",
     "preview": "vite preview",
     "deploy": "gh-pages -d dist",
     "format": "prettier --write .",
