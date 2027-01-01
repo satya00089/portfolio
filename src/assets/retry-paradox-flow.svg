@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" role="img" aria-labelledby="title desc">
+  <title id="title">A bounded retry path</title>
+  <desc id="desc">A client sends one request to a service. A temporary timeout is followed by one controlled retry, then a result returns before the deadline.</desc>
+  <g fill="none" stroke="#8d9089" stroke-width="2">
+    <path d="M188 112h152m142 0h145m-287 74h287m-101-74v74"/>
+    <path d="m322 104 14 8-14 8m296-8 14 8-14 8m-14 58 14 8-14 8"/>
+    <path d="M480 119v48" stroke-dasharray="5 7"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#171817">
+    <rect x="48" y="78" width="140" height="68" rx="10" fill="#f3f2ee" stroke="#cdcec7"/>
+    <text x="118" y="108" text-anchor="middle" font-size="13" font-weight="700">CLIENT</text>
+    <text x="118" y="127" text-anchor="middle" font-size="11" fill="#656661">deadline + key</text>
+    <rect x="340" y="78" width="152" height="68" rx="10" fill="#f3f2ee" stroke="#cdcec7"/>
+    <text x="416" y="108" text-anchor="middle" font-size="13" font-weight="700">SERVICE</text>
+    <text x="416" y="127" text-anchor="middle" font-size="11" fill="#656661">first attempt</text>
+    <rect x="627" y="78" width="150" height="68" rx="10" fill="#f3f2ee" stroke="#cdcec7"/>
+    <text x="702" y="108" text-anchor="middle" font-size="13" font-weight="700">TIMEOUT</text>
+    <text x="702" y="127" text-anchor="middle" font-size="11" fill="#656661">temporary signal</text>
+    <rect x="627" y="184" width="150" height="68" rx="10" fill="#f3f2ee" stroke="#cdcec7"/>
+    <text x="702" y="214" text-anchor="middle" font-size="13" font-weight="700">ONE RETRY</text>
+    <text x="702" y="233" text-anchor="middle" font-size="11" fill="#656661">budget still open</text>
+    <text x="480" y="53" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="2" fill="#656661">A SMALL, BOUNDED LOOP</text>
+    <text x="480" y="280" text-anchor="middle" font-size="11" fill="#656661">If the budget is gone, stop and return a clear result.</text>
+  </g>
+  <circle cx="702" cy="112" r="5" fill="#db4e36"/>
+  <circle cx="702" cy="218" r="5" fill="#db4e36"/>
+</svg>

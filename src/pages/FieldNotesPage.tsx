@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Menu, Moon, Sun, X, ArrowUpRight, Search } from "lucide-react";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { useTheme } from "../context/ThemeContext";
-import { monogram, nameParts, site } from "../config/site";
+import { asset, monogram, nameParts, site } from "../config/site";
 import {
   FIELD_NOTE_CATEGORIES,
   fieldNotes,
@@ -142,28 +143,190 @@ const markdownComponents: Components = {
   a: ({ href, children }) => <ArticleLink href={href}>{children}</ArticleLink>,
   pre: ({ children }) => <pre className="ed-note-code" tabIndex={0}>{children}</pre>,
   code: ({ children, className }) => <code className={className}>{children}</code>,
+  blockquote: ({ children }) => <blockquote className="ed-note-callout">{children}</blockquote>,
+  mark: ({ children }) => <mark className="ed-note-highlight">{children}</mark>,
+  img: ({ src, alt, title }) => {
+    if (!src || !alt?.trim() || /(?:^|\/)\.\.(?:\/|$)/.test(src) || !/^(?:\.\/)?notes\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(src)) return null;
+    const imageSrc = fieldNotesAreDemo && src === "notes/retry-paradox-flow.svg"
+      ? `${import.meta.env.BASE_URL}src/assets/retry-paradox-flow.svg`
+      : asset(src.replace(/^\.\//, ""));
+    return <figure className="ed-note-figure">
+      <img src={imageSrc} alt={alt} loading="lazy" />
+      {title && <figcaption>{title}</figcaption>}
+    </figure>;
+  },
 };
+
+type ArticleHeading = { id: string; text: string; level: 2 | 3; line: number };
+type MarkdownNode = { type: string; value?: string; data?: Record<string, unknown>; children?: MarkdownNode[] };
+
+function remarkHighlight() {
+  return (tree: MarkdownNode) => {
+    const visit = (node: MarkdownNode) => {
+      if (["link", "linkReference", "image", "imageReference", "inlineCode", "code"].includes(node.type)) return;
+      if (!node.children) return;
+      const fragments: MarkdownNode[] = [];
+      node.children.forEach((child) => {
+        if (child.type !== "text" || !child.value?.includes("==")) {
+          visit(child);
+          fragments.push(child);
+          return;
+        }
+        const parts = child.value.split(/==(.*?)==/g);
+        if (parts.length === 1) {
+          fragments.push(child);
+          return;
+        }
+        parts.forEach((part, index) => {
+          if (!part) return;
+          fragments.push(index % 2
+            ? { type: "highlight", data: { hName: "mark" }, children: [{ type: "text", value: part }] }
+            : { type: "text", value: part });
+        });
+      });
+      node.children = fragments;
+    };
+    visit(tree);
+  };
+}
+
+function headingText(source: string) {
+  return source
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/[*_~]/g, "")
+    .replace(/\\(.)/g, "$1")
+    .trim();
+}
+
+function headingSlug(value: string) {
+  return headingText(value).toLocaleLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "") || "section";
+}
+
+function collectArticleHeadings(markdown: string): ArticleHeading[] {
+  const lines = markdown.split(/\r?\n/);
+  const raw: Array<{ text: string; level: 2 | 3; line: number }> = [];
+  let fence: string | null = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1][0];
+      if (!fence) fence = marker;
+      else if (marker === fence) fence = null;
+      continue;
+    }
+    if (fence) continue;
+
+    const atx = line.match(/^ {0,3}(#{2,3})\s+(.+?)\s*#*\s*$/);
+    if (atx) {
+      raw.push({ text: headingText(atx[2]), level: atx[1].length as 2 | 3, line: index + 1 });
+      continue;
+    }
+    if (index + 1 < lines.length && /^ {0,3}(?:={3,}|-{3,})\s*$/.test(lines[index + 1]) && line.trim()) {
+      raw.push({ text: headingText(line), level: lines[index + 1].trimStart()[0] === "=" ? 2 : 3, line: index + 1 });
+      index += 1;
+    }
+  }
+  const ids = new Map<string, number>();
+  return raw.map(({ text, level, line }) => {
+    const base = headingSlug(text);
+    const occurrence = ids.get(base) ?? 0;
+    ids.set(base, occurrence + 1);
+    return { text, level, line, id: occurrence ? `${base}-${occurrence + 1}` : base };
+  });
+}
+
+function ArticleMasthead() {
+  return <div className="ed-article-masthead">
+    <Link className="ed-article-wordmark" to="/" aria-label={`${site.githubUsername} portfolio home`}>
+      <span>{site.githubUsername}</span><span className="ed-article-masthead-slash" aria-hidden="true">/</span><span>Field Notes</span>
+    </Link>
+    <nav aria-label="Article navigation">
+      <Link to="/">Portfolio</Link>
+      <Link to="/notes">All notes</Link>
+    </nav>
+  </div>;
+}
 
 function FieldNoteArticle({ note }: { note: FieldNote }) {
   const index = fieldNotes.findIndex((item) => item.slug === note.slug);
   const previous = fieldNotes[index + 1];
   const next = fieldNotes[index - 1];
   const navigate = useNavigate();
+  const location = useLocation();
+  const headings = useMemo(() => collectArticleHeadings(note.body), [note.body]);
+  const [activeHeading, setActiveHeading] = useState(headings[0]?.id ?? "");
   const sources = note.sources.filter((source) =>
     typeof source.noteSlug === "string" ? fieldNotes.some((item) => item.slug === source.noteSlug) : Boolean(safeExternalUrl(source.url)),
   );
 
+  useEffect(() => {
+    const targets = headings.map(({ id }) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
+    if (!targets.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setActiveHeading(visible[0].target.id);
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [headings]);
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      target?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
+      target?.focus({ preventScroll: true });
+      if (target) setActiveHeading(id);
+    });
+  }, [location.hash, note.slug]);
+
+  const navigateToHeading = (id: string) => {
+    navigate({ pathname: notePath(note.slug), hash: `#${id}` });
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    target?.focus({ preventScroll: true });
+    setActiveHeading(id);
+  };
+
+  const articleComponents = useMemo<Components>(() => {
+    const headingByLine = new Map(headings.map((heading) => [heading.line, heading]));
+    return {
+      ...markdownComponents,
+      h2: ({ children, node }) => {
+        const heading = headingByLine.get(node?.position?.start.line ?? -1);
+        return <h2 id={heading?.id} tabIndex={-1}>{children}</h2>;
+      },
+      h3: ({ children, node }) => {
+        const heading = headingByLine.get(node?.position?.start.line ?? -1);
+        return <h3 id={heading?.id} tabIndex={-1}>{children}</h3>;
+      },
+    };
+  }, [headings]);
+
   return (
     <main id="field-notes-main" tabIndex={-1} className="ed-notes-wrap ed-note-article">
-      <Link className="ed-notes-back" to="/notes">← &nbsp;All Field Notes</Link>
+      <ArticleMasthead />
       <header className="ed-note-article-head">
-        <div className="ed-notes-kicker">{note.category} <span>/</span> {fieldNotesAreDemo ? "Sample topic" : "Field Note"}</div>
+        <div className="ed-note-meta-line"><span className="ed-notes-kicker">{note.category}</span><span aria-hidden="true">·</span><time dateTime={note.date}>{formatDate(note.date)}</time><span aria-hidden="true">·</span><span>{note.minutes} min read</span>{fieldNotesAreDemo && <><span aria-hidden="true">·</span><span>Local sample</span></>}</div>
         <h1>{note.title}</h1>
         <p className="ed-note-dek">{note.summary}</p>
-        <div className="ed-note-byline"><time dateTime={note.date}>{formatDate(note.date)}</time><span aria-hidden="true">·</span><span>{note.minutes} min read</span>{fieldNotesAreDemo && <><span aria-hidden="true">·</span><span>Sample learning note</span></>}</div>
       </header>
-      <article className="ed-note-body">
-        <ReactMarkdown components={markdownComponents}>{note.body}</ReactMarkdown>
+      <div className="ed-note-reading-layout">
+        {headings.length > 0 && <details className="ed-note-mobile-toc">
+          <summary>On this page <span aria-hidden="true">({headings.length})</span></summary>
+          <nav aria-label="Article sections"><ol>{headings.map((heading, index) => <li key={`${heading.id}-mobile-${index}`} className={heading.level === 3 ? "is-nested" : undefined}>
+            <a href={`${notePath(note.slug)}#${heading.id}`} aria-current={activeHeading === heading.id ? "location" : undefined} onClick={(event) => { event.preventDefault(); navigateToHeading(heading.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{heading.text}</a>
+          </li>)}</ol></nav>
+        </details>}
+        <article className="ed-note-body">
+          <ReactMarkdown remarkPlugins={[remarkGfm, remarkHighlight]} components={articleComponents}>{note.body}</ReactMarkdown>
         {sources.length > 0 && <aside className="ed-note-sources" aria-label="Sources and further reading">
           <strong>Source &amp; further reading</strong>
           <ul>{sources.map((source, position) => <li key={`${source.label}-${position}`}><ArticleLink href={source.noteSlug ? notePath(source.noteSlug) : source.url}>{source.label}</ArticleLink></li>)}</ul>
@@ -172,7 +335,16 @@ function FieldNoteArticle({ note }: { note: FieldNote }) {
           {previous ? <Link to={notePath(previous.slug)}><span>← Previous note</span>{previous.title}</Link> : <span />}
           {next ? <Link to={notePath(next.slug)}><span>Next note →</span>{next.title}</Link> : <span />}
         </nav>}
-      </article>
+        </article>
+        {headings.length > 0 && <aside className="ed-note-toc-wrap">
+          <nav className="ed-note-toc" aria-label="On this page">
+            <span className="ed-note-toc-label">On this page</span>
+            <ol>{headings.map((heading, index) => <li key={`${heading.id}-${index}`} className={heading.level === 3 ? "is-nested" : undefined}>
+              <a href={`${notePath(note.slug)}#${heading.id}`} aria-current={activeHeading === heading.id ? "location" : undefined} onClick={(event) => { event.preventDefault(); navigateToHeading(heading.id); }}>{heading.text}</a>
+            </li>)}</ol>
+          </nav>
+        </aside>}
+      </div>
       {fieldNotesAreDemo && <p className="ed-note-demo-foot">Demo content for local review only.</p>}
       <footer className="ed-notes-footer"><button type="button" className="ed-text-link" onClick={() => navigate("/notes")}>← Back to Field Notes</button><span>© {new Date().getFullYear()} {site.name}</span></footer>
     </main>
