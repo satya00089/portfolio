@@ -10,6 +10,31 @@ import CliCompanion from "./CliCompanion";
 
 const API_URL = ragApiUrl;
 
+class AssistantApiError extends Error {
+  readonly code: string;
+
+  constructor(code: string) {
+    super(code);
+    this.name = "AssistantApiError";
+    this.code = code;
+  }
+}
+
+function dailyLimitMessage(now = new Date()) {
+  const resetAt = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+  );
+  const resetDate = resetAt.toISOString().slice(0, 10);
+  const localTime = resetAt.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const localReset = timeZone ? `${localTime} (${timeZone})` : localTime;
+
+  return `The shared daily assistant allowance is used up. It resets at 00:00 UTC on ${resetDate} (${localReset} local time). Local résumé and notes commands still work.\n`;
+}
+
 type Props = { open?: boolean; onClose?: () => void };
 
 const resumeData: Portfolio = PORTFOLIO_INFO;
@@ -411,8 +436,12 @@ export default function CLIResume({ open = false, onClose }: Props) {
           setHistory((items) => [...items, { kind: "out", text: "", meta: { sources: references } }]);
         }
       }
-    } catch {
-      await typeOut("Assistant unavailable right now. Local résumé and notes commands still work.\n");
+    } catch (error) {
+      if (error instanceof AssistantApiError && error.code === "daily_limit") {
+        await typeOut(dailyLimitMessage());
+      } else {
+        await typeOut("Assistant unavailable right now. Local résumé and notes commands still work.\n");
+      }
     } finally {
       setProcessing(false);
     }
@@ -513,7 +542,22 @@ export default function CLIResume({ open = false, onClose }: Props) {
         body: JSON.stringify({ q: q.slice(0, 1000) }),
         signal: controller.signal,
       });
-      if (!resp.ok) throw new Error("Assistant request failed");
+      if (!resp.ok) {
+        let code = "unknown";
+        try {
+          const body = await resp.json();
+          if (
+            body?.detail &&
+            typeof body.detail === "object" &&
+            typeof body.detail.code === "string"
+          ) {
+            code = body.detail.code;
+          }
+        } catch {
+          // Keep the generic failure path when an error response is not JSON.
+        }
+        throw new AssistantApiError(code);
+      }
       return await resp.json();
     } finally {
       window.clearTimeout(timeout);
