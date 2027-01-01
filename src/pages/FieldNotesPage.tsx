@@ -140,7 +140,7 @@ function ArticleLink({ href, children }: { href?: string; children?: React.React
 
 const markdownComponents: Components = {
   a: ({ href, children }) => <ArticleLink href={href}>{children}</ArticleLink>,
-  pre: ({ children }) => <pre className="ed-note-code">{children}</pre>,
+  pre: ({ children }) => <pre className="ed-note-code" tabIndex={0}>{children}</pre>,
   code: ({ children, className }) => <code className={className}>{children}</code>,
 };
 
