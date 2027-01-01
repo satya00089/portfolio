@@ -599,6 +599,33 @@ footer svg {
   }
 }
 
+/* The CLI is also rendered inside the single guided assistant dialog. */
+.cli-positioner.cli-positioner--embedded {
+  position: relative;
+  z-index: auto;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  translate: none;
+}
+
+.cli-positioner.cli-positioner--embedded[hidden] {
+  display: none !important;
+}
+
+.cli-window.cli-window--embedded {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 /* Project details: a quiet, readable continuation of the selected work. */
 .project-dialog {
   position: fixed;

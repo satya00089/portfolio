@@ -39,6 +39,7 @@ import {
 } from "../lib/assistantApi";
 import type { AssistantSource } from "../lib/assistantApi";
 import type { Project } from "../types/portfolio";
+import CLIResume from "./CLIResume";
 import CliCompanion from "./CliCompanion";
 import "./GuidedChat.css";
 
@@ -62,10 +63,11 @@ type GuidedTopic = {
 
 type GuidedChatProps = {
   open: boolean;
-  hideLauncher?: boolean;
+  mode: "guide" | "terminal";
   onOpen: () => void;
   onClose: () => void;
   onOpenTerminal: () => void;
+  onBackToGuide: () => void;
   onNavigateSection: (section: string) => void;
 };
 
@@ -119,10 +121,11 @@ function referencesFor(sources: unknown): Reference[] {
 
 export default function GuidedChat({
   open,
-  hideLauncher = false,
+  mode,
   onOpen,
   onClose,
   onOpenTerminal,
+  onBackToGuide,
   onNavigateSection,
 }: GuidedChatProps) {
   const [topicId, setTopicId] = useState<string | null>(null);
@@ -138,6 +141,7 @@ export default function GuidedChat({
   const wasOpen = useRef(false);
   const restoreFocus = useRef(true);
   const previousTopicId = useRef<string | null>(null);
+  const previousMode = useRef(mode);
   const requestSequence = useRef(0);
   const requestController = useRef<AbortController | null>(null);
 
@@ -285,6 +289,21 @@ export default function GuidedChat({
   }, [open, topicId]);
 
   useEffect(() => {
+    if (!open || previousMode.current === mode) return;
+    previousMode.current = mode;
+    const frame = requestAnimationFrame(() => {
+      if (mode === "terminal") {
+        panelRef.current?.querySelector<HTMLInputElement>(".cli-command-input")?.focus();
+      } else if (topicId) {
+        topicIntroRef.current?.focus();
+      } else {
+        firstTopicRef.current?.focus();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, mode, topicId]);
+
+  useEffect(() => {
     if (!open || !openAnswer || !bodyRef.current) return;
     const body = bodyRef.current;
     const frame = requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
@@ -312,6 +331,24 @@ export default function GuidedChat({
     onClose();
   }
 
+  useEffect(() => {
+    if (!open) return;
+    function onGlobalKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (mode === "terminal") {
+        onBackToGuide();
+      } else {
+        discardPendingQuestion();
+        restoreFocus.current = true;
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, [open, mode, onBackToGuide, onClose]);
+
   function selectTopic(id: string | null) {
     discardPendingQuestion();
     setQuestion("");
@@ -320,11 +357,6 @@ export default function GuidedChat({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      return;
-    }
     if (event.key !== "Tab" || !panelRef.current) return;
     const controls = Array.from(
       panelRef.current.querySelectorAll<HTMLElement>(
@@ -441,30 +473,27 @@ export default function GuidedChat({
 
   return (
     <>
-      {!hideLauncher && (
-        <button
-          ref={launcherRef}
-          type="button"
-          className="guided-chat__launcher"
-          aria-label={`Chat with ${ownerName}`}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls="guided-chat-panel"
-          hidden={open}
-          onClick={onOpen}
-        >
-          <CliCompanion decorative className="guided-chat__launcher-mascot" />
-          <span>Chat with {ownerName}</span>
-          <MessageCircle size={17} aria-hidden="true" />
-        </button>
-      )}
-      {open && (
-        <>
-          <div className="guided-chat__backdrop" aria-hidden="true" onMouseDown={() => close()} />
+      <button
+        ref={launcherRef}
+        type="button"
+        className="guided-chat__launcher"
+        aria-label={`Chat with ${ownerName}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="guided-chat-panel"
+        hidden={open}
+        onClick={onOpen}
+      >
+        <CliCompanion decorative className="guided-chat__launcher-mascot" />
+        <span>Chat with {ownerName}</span>
+        <MessageCircle size={17} aria-hidden="true" />
+      </button>
+      {open && <div className="guided-chat__backdrop" aria-hidden="true" onMouseDown={() => close()} />}
           <section
             ref={panelRef}
             id="guided-chat-panel"
-            className="guided-chat__panel"
+            className={`guided-chat__panel${mode === "terminal" ? " guided-chat__panel--terminal" : ""}`}
+            hidden={!open}
             role="dialog"
             aria-modal="true"
             aria-labelledby="guided-chat-title"
@@ -476,10 +505,13 @@ export default function GuidedChat({
                 <h2 id="guided-chat-title">Chat with {ownerName}</h2>
                 <span>Portfolio guide · AI-assisted</span>
               </div>
-              {topic && (
+              {mode === "terminal" ? (
+                <button type="button" className="guided-chat__back" onClick={onBackToGuide}>
+                  <ArrowLeft size={15} aria-hidden="true" /><span>Guide</span>
+                </button>
+              ) : topic && (
                 <button type="button" className="guided-chat__back" onClick={() => selectTopic(null)}>
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  <span>Topics</span>
+                  <ArrowLeft size={15} aria-hidden="true" /><span>Topics</span>
                 </button>
               )}
               <button ref={closeRef} type="button" className="guided-chat__close" aria-label="Close chat" onClick={() => close()}>
@@ -487,7 +519,8 @@ export default function GuidedChat({
               </button>
             </header>
 
-            <div ref={bodyRef} className="guided-chat__body">
+            <div ref={bodyRef} className={`guided-chat__body${mode === "terminal" ? " guided-chat__body--terminal" : ""}`}>
+              <div className="guided-chat__guide-content" hidden={mode === "terminal"}>
               {!topic ? (
                 <>
                   <div className="guided-chat__intro">
@@ -539,9 +572,11 @@ export default function GuidedChat({
                   )}
                 </div>
               )}
+              </div>
+              <CLIResume open={open} embedded active={mode === "terminal"} onClose={onClose} />
             </div>
 
-            <footer className="guided-chat__footer">
+            {mode === "guide" && <footer className="guided-chat__footer">
               <div className="guided-chat__footer-actions">
                 {email ? (
                   <a className="guided-chat__footer-link" href={`mailto:${encodeURIComponent(email)}`}>
@@ -553,7 +588,7 @@ export default function GuidedChat({
                     <Mail size={16} aria-hidden="true" /><span>Contact</span>
                   </button>
                 )}
-                <button className="guided-chat__footer-link" type="button" onClick={() => { close(false); onOpenTerminal(); }}>
+                <button className="guided-chat__footer-link" type="button" onClick={onOpenTerminal}>
                   <SquareTerminal size={16} aria-hidden="true" />
                   <span>Open terminal</span>
                 </button>
@@ -573,10 +608,8 @@ export default function GuidedChat({
                 </button>
               </form>
               {!assistantConfigured && <p className="guided-chat__config-note">Open questions need a configured assistant; the guided links and terminal still work.</p>}
-            </footer>
+            </footer>}
           </section>
-        </>
-      )}
     </>
   );
 }

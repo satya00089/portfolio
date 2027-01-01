@@ -10,6 +10,14 @@
   letter-spacing: -0.02em;
 }
 
+.guided-chat__panel[hidden] {
+  display: none;
+}
+
+.guided-chat__panel--terminal {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
 .guided-chat__launcher {
   position: fixed;
   z-index: 90;
@@ -162,6 +170,15 @@
   padding: 16px;
   scrollbar-color: var(--scrollbar-thumb, #8b8980) var(--scrollbar-track, transparent);
   scrollbar-width: thin;
+}
+
+.guided-chat__body--terminal {
+  overflow: hidden;
+  padding: 0;
+}
+
+.guided-chat__guide-content[hidden] {
+  display: none;
 }
 
 .dark .guided-chat__body {
