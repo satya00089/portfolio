@@ -409,9 +409,9 @@ export default function GuidedChat({
                 <>
                   <div className="guided-chat__intro">
                     <p className="guided-chat__eyebrow">A quick place to start</p>
-                    <h3>Hi, I’m Satya’s portfolio guide.</h3>
+                    <h3>Hey, I’m Satya. What brings you here?</h3>
                     <p>I can point you to my work, experience, notes or contact details. For open questions, I use the same bounded assistant as the terminal.</p>
-                    <p className="guided-chat__disclosure">AI-powered representation · not a live reply from Satya.</p>
+                    <p className="guided-chat__disclosure">AI portfolio guide • not a live reply</p>
                   </div>
                   <div className="guided-chat__topics" aria-label="Choose a conversation topic">
                     {topics.map((item) => {

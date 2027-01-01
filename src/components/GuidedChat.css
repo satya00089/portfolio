@@ -202,7 +202,8 @@
 .guided-chat__disclosure {
   margin: 10px 0 0;
   color: var(--chat-muted);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 1.4;
 }
 
