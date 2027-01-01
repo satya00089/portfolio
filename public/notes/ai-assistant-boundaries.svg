@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="840" viewBox="0 0 840 840" role="img" aria-labelledby="title desc">
+  <title id="title">AI assistant boundaries</title>
+  <desc id="desc">Visitor input and curated public context meet only after application checks. Model guardrails and a separate application output check precede a response or explicit failure state.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b94f3d"/>
+    </marker>
+    <pattern id="grain" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".7" fill="#252522" opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="838" height="838" rx="18" fill="#f5f0e6" stroke="#bcb5a8" stroke-width="2"/>
+  <rect x="2" y="2" width="836" height="836" rx="17" fill="url(#grain)"/>
+  <text x="40" y="53" fill="#68665f" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="3">A SMALL SYSTEM, SEVERAL BOUNDARIES</text>
+  <text x="40" y="104" fill="#252522" font-family="Georgia, serif" font-size="36">Keep the model’s context narrow.</text>
+
+  <rect x="40" y="132" width="365" height="130" rx="15" fill="#fffdf8" stroke="#c9c1b3" stroke-width="2"/>
+  <circle cx="68" cy="166" r="11" fill="#cf654e"/>
+  <text x="91" y="174" fill="#252522" font-family="Arial, sans-serif" font-size="22" font-weight="700">VISITOR INPUT</text>
+  <text x="66" y="215" fill="#484740" font-family="Arial, sans-serif" font-size="20">Question or pasted text</text>
+  <text x="66" y="246" fill="#77736a" font-family="Arial, sans-serif" font-size="18">Untrusted input</text>
+
+  <rect x="435" y="132" width="365" height="130" rx="15" fill="#fffdf8" stroke="#c9c1b3" stroke-width="2"/>
+  <path d="M465 157h23v23h-23zM469 152h15M469 185h15" fill="none" stroke="#cf654e" stroke-width="3" stroke-linecap="round"/>
+  <text x="503" y="174" fill="#252522" font-family="Arial, sans-serif" font-size="22" font-weight="700">PUBLIC CONTEXT</text>
+  <text x="461" y="215" fill="#484740" font-family="Arial, sans-serif" font-size="20">Curated résumé</text>
+  <text x="461" y="246" fill="#484740" font-family="Arial, sans-serif" font-size="20">Published Field Notes</text>
+
+  <path d="M222 262v22h198m198-22v22H420v17" fill="none" stroke="#b94f3d" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="74" y="303" width="692" height="112" rx="16" fill="#e9dfcf" stroke="#948c7d" stroke-width="2"/>
+  <text x="108" y="342" fill="#70695e" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">APPLICATION CHECK</text>
+  <text x="108" y="378" fill="#252522" font-family="Georgia, serif" font-size="28">Input checks + usage budget</text>
+  <text x="108" y="401" fill="#68665f" font-family="Arial, sans-serif" font-size="17">Deterministic limits around a non-deterministic model</text>
+
+  <path d="M420 415v32" fill="none" stroke="#b94f3d" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="74" y="454" width="692" height="124" rx="16" fill="#292a27" stroke="#111210" stroke-width="2"/>
+  <rect x="74" y="454" width="10" height="124" rx="5" fill="#cf654e"/>
+  <text x="108" y="490" fill="#e3b9a8" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">MODEL LAYER</text>
+  <text x="108" y="530" fill="#fffaf0" font-family="Georgia, serif" font-size="30">Amazon Bedrock</text>
+  <text x="108" y="559" fill="#d5d0c5" font-family="Arial, sans-serif" font-size="20">Model response + guardrails</text>
+  <text x="480" y="559" fill="#e3b9a8" font-family="Arial, sans-serif" font-size="18">another layer</text>
+
+  <path d="M420 578v32" fill="none" stroke="#b94f3d" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="74" y="617" width="692" height="112" rx="16" fill="#e9dfcf" stroke="#948c7d" stroke-width="2"/>
+  <text x="108" y="656" fill="#70695e" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">APPLICATION CHECK</text>
+  <text x="108" y="692" fill="#252522" font-family="Georgia, serif" font-size="28">Output validation</text>
+  <text x="390" y="692" fill="#68665f" font-family="Arial, sans-serif" font-size="18">Policy + grounding before display</text>
+
+  <path d="M420 729v31" fill="none" stroke="#b94f3d" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="74" y="767" width="692" height="70" rx="16" fill="#cf654e"/>
+  <text x="108" y="796" fill="#231f1d" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2">WHAT THE VISITOR GETS</text>
+  <text x="108" y="825" fill="#fffaf0" font-family="Georgia, serif" font-size="27">Answer or clear failure state</text>
+</svg>
