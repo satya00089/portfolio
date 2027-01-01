@@ -1,206 +1,96 @@
-# Portfolio Website
+# Portfolio template
 
-A modern, responsive portfolio website built with React, TypeScript, and Tailwind CSS. Features an interactive project showcase, skills visualization, CLI-style resume, and smooth animations.
+A configurable React, TypeScript, and Vite portfolio with project pages, a printable résumé, Field Notes, an optional terminal-style CLI, and an interactive GitHub contribution city.
 
-🔗 **Live Demo**: [https://satya00089.github.io/portfolio](https://satya00089.github.io/portfolio)
+**Live example:** [satya00089.github.io/portfolio](https://satya00089.github.io/portfolio) · **License:** [MIT](LICENSE.md)
 
-> Free, modern developer portfolio template with:
->
-> - CLI-style resume
-> - Animated skill visualizations
-> - Dark/light theme
-> - Markdown-powered project content
+![Current portfolio home page and editorial hero](docs/portfolio-social-preview.png)
 
-## 📸 Preview
+![Current terminal CLI with its local help commands](docs/portfolio-cli-preview.png)
 
-![Home Preview](public/preview-home.gif)
+The image above is a real capture of the current portfolio hero. The GitHub Social preview setting is separate from repository files; to use this image there, upload `docs/portfolio-social-preview.png` under **Settings → General → Social preview**.
 
-![CLI Resume Preview](public/preview-cli.png)
+## Features
 
-## ✨ Features
+- Responsive portfolio, project details, and résumé with print support
+- Project case studies, optional client work, and editorial project artwork
+- Light and dark themes
+- Field Notes index and articles, with local CLI commands
+- Optional API-backed CLI questions and contact form integration
+- GitHub contribution city driven by a public contribution snapshot
+- Guided setup for creating a personalized copy
 
-- **Interactive Portfolio**: Showcase your projects with case studies, interactive architecture flows, and directly shareable project pages
-- **Configurable Selected Work**: Choose how many projects to feature and arrange them by priority
-- **Dynamic Resume**: Interactive resume page with print functionality
-- **CLI Resume**: Terminal-style resume interface for a unique user experience
-- **Skills Visualization**: Editorial skills grid and interactive GitHub contribution city
-- **Theme Support**: Dark/Light theme toggle with smooth transitions
-- **Smooth Animations**: Powered by Framer Motion for engaging UI interactions
-- **Markdown Support**: Project descriptions rendered with GitHub-flavored markdown
-- **Contact Form**: Interactive contact form for visitor inquiries
-- **Responsive Design**: Fully responsive across all device sizes
-- **Scroll Enhancements**: Scroll-driven reveals and resume progress bar
+## Start from the template
 
-## 🚀 Use this as your own portfolio
-
-Use GitHub's **Use this template** button (or clone the repository), then:
-
-```bash
-npm ci
-npm run init:portfolio -- --wizard
-# Or use the non-interactive starter: npm run init:portfolio -- --replace
-npm run dev
-```
-
-The guided wizard collects your public profile details, shows the generated configuration for confirmation, and offers to start a local preview. It never publishes. The non-interactive starter remains available for editing by hand. The initialization command backs up the profile, portfolio data, published Field Notes configuration and GitHub calendar in the ignored `.portfolio-backup/` directory, replaces them with an editable fictional starter and empty notes list, and switches assets to `public-template/`. The starter has no demo integrations. To also clear local `VITE_BACKEND_API_URL` and `VITE_MAIL_API_URL` settings (with local backups), pass `--reset-integrations`; the wizard offers this choice. It does not deploy anything.
-
-### Customize two files, not components
-
-| File | What to change |
-| --- | --- |
-| `src/config/siteSettings.json` | Your name, role, location/coordinates/time zone, hero text, career start month, GitHub username, favicon, PDF, URL, base path, asset folder, and optional Atlas/GitHub City sections |
-| `src/config/portfolioData.ts` | Your photo, email and social links, projects and covers, experience, education, certifications, skills |
-| `src/config/fieldNotes.json` | Schema-checked, published Field Notes. Drafts do not belong in this file. |
-
-Place your own portrait (prefer a transparent PNG or WebP), project images, favicon and optional résumé PDF in `public-template/`, and reference their filenames in the configuration. Add your own project and experience content before publishing. In each project, the optional `caseStudy` object supports `problem`, `role`, `decisions`, `outcome`, and an optional `architecture` with a caption and interactive steps. Keep the case study factual; omit the field entirely for ordinary project details. Use a unique, stable project `id` to generate its own shareable HashRouter URL (for example `/#/work/my-project` on a root domain, or `/your-repo/#/work/my-project` on GitHub Pages). This enables refresh and direct links without server-side route rewrites. Set `previewVideo` to a self-hosted silent recording if desired, keep `image` as its local poster, and provide `previewCaption` to identify recorded or illustrative content. Playback is user controlled. The sample omits the original custom portrait mask; a new portrait does not need a custom SVG mask. Set `resumePdf` to an empty string to hide PDF links.
-
-If you used the wizard, the Atlas starts disabled because the wizard does not guess geographic coordinates. To enable it, set the correct coordinates and time zone and turn on `features.atlas`. Set your public GitHub username in `siteSettings.json`, then run `npm run refresh:github`. The city displays only a matching username's snapshot; it never renders someone else's contributions. Leave it empty or set `features.githubCity` to false to hide it. Change `location.latitude` and `location.longitude` to move the map marker, or disable the Atlas. Update the ordered `projects` array and `projectDisplay.featuredCount` to choose Featured Work; add `cover` if you want an editorial browser-frame screenshot (see [Project artwork](docs/PROJECT_ARTWORK.md)).
-
-**Contact and CLI work without backend setup.** The local CLI reads your own résumé data. The contact form opens the visitor's email application if no mail API is supplied. If you operate compatible APIs, copy `.env.example` to `.env.local` and set `VITE_BACKEND_API_URL` and/or `VITE_MAIL_API_URL`. These are public browser-visible URLs. Never store credentials in Vite variables. The original demo endpoints are restricted in the client to the original published site; they are not passed to other templates.
-
-**Field Notes are static and private by default.** The `/notes` route lists approved notes from `src/config/fieldNotes.json`; an empty list shows an honest empty state. The category filters, search, article pages and local CLI `notes`/`note <slug>` commands work without an API. Use `VITE_FIELD_NOTES_DEMO=true npm run dev` only to preview clearly labeled example fixtures; demo notes are disabled in production builds. The CLI's `ask <question>` or natural-language fallback uses the backend only when a public API URL is configured; API failures leave local commands usable.
-
-### Deployment
-
-- Set `url` to your published website and `basePath` to `/` for a root domain (Vercel/Netlify or a GitHub user site) or `/your-repo/` for GitHub project Pages.
-- For GitHub Pages, use the repository's existing workflow, enable Pages with the `gh-pages` branch as the source, and push your configuration to main. The workflow refuses to deploy uninitialized copies of the demo.
-- For hosts outside GitHub, build command: `npm run build`; output directory: `dist`. Set public endpoint variables only if you operate those services.
-- Run `npm run build` and `npm run lint` locally before publishing.
-
-## ☁️ Deploy your customized repository
-
-After initialization and personalization, import your own repository into Vercel or Netlify and use the Vite build settings above. Do not deploy a direct copy of the demo before updating your profile.
-
-## 🛠️ Tech Stack
-
-### Core
-
-- **React 19** - UI framework
-- **TypeScript** - Type safety and better developer experience
-- **Vite** - Fast build tool and dev server
-- **React Router DOM** - Client-side routing
-
-### Styling
-
-- **Tailwind CSS 4** - Utility-first CSS framework
-- **Framer Motion** - Animation library
-- **Lucide React** - Icon library
-- **React Icons** - Additional icon sets
-
-### Additional Libraries
-
-- **React Markdown** - Markdown rendering
-- **GitHub Markdown CSS** - GitHub-style markdown styling
-
-## 📁 Project Structure
-
-```
-src/
-├── components/          # Reusable UI components
-│   ├── shared/         # Shared footer and scroll progress
-│   └── resume/         # Resume-specific components
-├── pages/              # Page components
-│   ├── PortfolioPage.tsx
-│   └── ResumePage.tsx
-├── config/             # Configuration files
-│   ├── siteSettings.json
-│   └── portfolioData.ts
-├── context/            # React contexts (Theme)
-├── types/              # TypeScript type definitions
-└── assets/             # Static assets
-```
-
-Project visual customization guidance lives in `docs/PROJECT_ARTWORK.md`.
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 22 (recommended; Vite 7 requires a supported modern Node version)
-- npm or yarn package manager
-
-### Installation
-
-1. Clone the repository:
+Use GitHub’s **Use this template** button, or clone the repository:
 
 ```bash
 git clone https://github.com/satya00089/portfolio.git
 cd portfolio
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Start the development server:
-
-```bash
+npm ci
+npm run init:portfolio -- --wizard
 npm run dev
 ```
 
-4. Open your browser and navigate to `http://localhost:5173`
+Use a Vite 7-supported Node.js version (`^20.19.0` or `>=22.12.0`) and npm. The wizard is interactive: it asks for profile and deployment details, displays a configuration summary, and asks before replacing the existing profile. It does not publish or deploy. The current configuration and GitHub City snapshot are backed up to the ignored `.portfolio-backup/` directory.
 
-## 📝 Available Scripts
+For a non-interactive starter, run `npm run init:portfolio -- --replace`. Add `--reset-integrations` if you also want it to remove local `VITE_BACKEND_API_URL` and `VITE_MAIL_API_URL` entries from local `.env*` files; those files are backed up too. The wizard and starter use `templates/siteSettings.json`, `templates/portfolioData.ts.txt`, and `templates/fieldNotes.json` to replace the active files. The starter switches its asset directory to `public-template/` and starts with no demo API endpoints and no published notes.
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build locally
-- `npm run lint` - Run ESLint
-- `npm run deploy` - Deploy to GitHub Pages
+## Customize
 
-## 🎨 Customization
+| File | Purpose |
+| --- | --- |
+| `src/config/siteSettings.json` | Name, title, hero copy, location, career start, GitHub username, URL, `basePath`, optional sections, and asset directory |
+| `src/config/portfolioData.ts` | Résumé details, projects, experience, skills, education, and social links |
+| `src/config/fieldNotes.json` | Notes that are included in the static site and considered public |
 
-### Update Portfolio Data
+Put your portrait, project images, favicon, and optional résumé PDF in the directory named by `assetDirectory` (the starter uses `public-template/`). Update their filenames in the configuration. `docs/PROJECT_ARTWORK.md` explains featured project order, case studies, real screenshots, and optional artwork.
 
-Edit `src/config/portfolioData.ts` to customize:
+### Field Notes
 
-- Personal information
-- Projects
-- Skills
-- Experience
-- Education
+`src/config/fieldNotes.json` is the publication list. The starter contains an empty `notes` array. Each valid note has a title, date, category, summary, reading time, a Markdown `body`, and optional sources. Valid entries appear on the `/notes` route and in the CLI. The body is rendered as Markdown; content committed here is public in the built site, so keep drafts and private notes elsewhere.
 
-### Modify Theme
+For a local layout preview only, run `VITE_FIELD_NOTES_DEMO=true npm run dev`. The illustrative fixtures are enabled only in development and are not included in production builds.
 
-Theme configuration is managed through `src/context/ThemeContext.ts` and `src/components/ThemeProvider.tsx`.
+### CLI and optional APIs
 
-### Styling
+The CLI works locally without an API. Its commands include `help`, `about`, `whoami`, `skills`, `projects`, `notes`, `note <slug>`, `experience`, `role <id>`, `open <id|resume>`, `resume --pdf`, `resume --json`, `contact`, and `clear`.
 
-Tailwind configuration can be modified in `tailwind.config.js`.
+`ask <question>` and natural-language questions use an API only when one is configured. The welcome identifies the assistant as an AI-powered representation, not live replies. Responses, grounding, first-person style, and usage limits are controlled by the backend you configure; this template does not promise that a particular backend style or quota policy is live. When the configured API returns the explicit `daily_limit` error code, the CLI shows its friendly reset-time message. Local résumé and notes commands remain available after API failures.
 
-## 🌐 Deployment
+To connect your own services, copy `.env.example` to `.env.local` and set any of these values:
 
-This project is configured for deployment to GitHub Pages:
-
-1. Set `url` and `basePath` in `src/config/siteSettings.json`
-2. Initialize and personalize your portfolio as described above
-3. Run the deployment command:
-
-```bash
-npm run deploy
+```dotenv
+VITE_BACKEND_API_URL=https://your-api.example
+VITE_MAIL_API_URL=https://your-contact-service.example
 ```
 
-## 📄 License
+These values are included in the browser bundle and are public. Never put API keys, credentials, or other secrets in a `VITE_` variable. Without a mail API, the contact form opens the visitor’s email application. The template starter has no default backend endpoint.
 
-This project is open source and available under the [MIT License](LICENSE.md).
+## GitHub City
 
-## 👤 Author
+Set `githubUsername` in `src/config/siteSettings.json`, then run:
 
-**Satya Subudhi**
+```bash
+npm run refresh:github
+```
 
-- GitHub: [@satya00089](https://github.com/satya00089)
-- Email: satyasubudhi089@gmail.com
+The command refreshes `data/github.json` using public contribution data for the configured username. Set `features.githubCity` to `false` to hide the section. The Pages workflow attempts a refresh before building and continues with the checked-in snapshot if GitHub is unavailable; it does not need a private-contribution token.
 
-## 🤝 Contributing
+## Check and deploy
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/satya00089/portfolio/issues).
+```bash
+npm run lint
+npm run build
+npm run preview
+```
 
----
+`npm run build` runs TypeScript checks and creates the static site in `dist/`. Set `url` and `basePath` in `src/config/siteSettings.json` for your destination: use `/` for a root domain, or a path such as `/your-repo/` for GitHub project Pages.
 
-Built with ❤️ using React + TypeScript + Vite
+For this repository’s GitHub Pages deployment, push the personalized configuration to `main`. `.github/workflows/deploy.yml` checks the configuration, installs dependencies, refreshes the public GitHub City data, builds, and runs `npm run deploy`. Configure Pages to publish the `gh-pages` branch from its root. The `npm run deploy` script can also be run manually when your GitHub credentials and Pages settings are configured.
 
-### GitHub City data
+For another static host, use `npm run build` and publish `dist/`.
 
-Run `npm run refresh:github` to refresh the public rolling-year contribution calendar (uses the configured `githubUsername`; a temporary override only displays if it matches the configuration). Existing GitHub Pages deployments attempt this refresh before building; if GitHub is temporarily unavailable, the checked-in snapshot remains in place and the city displays its actual date range. No extra scheduled Actions runs or private contribution tokens are required.
+## License and author
+
+This template is available under the [MIT License](LICENSE.md). It was created by [Satya Subudhi](https://github.com/satya00089).
