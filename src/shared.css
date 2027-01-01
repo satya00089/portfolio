@@ -25,6 +25,7 @@
 }
 
 .dark {
+  --scrollbar-track: #171918;
   --scrollbar-thumb: #81857c;
   --scrollbar-thumb-hover: #a6aa9f;
 }
