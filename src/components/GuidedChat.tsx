@@ -23,6 +23,12 @@ import { asset } from "../config/site";
 import { safeExternalUrl, notePath, publishedFieldNotes } from "../content/fieldNotes";
 import { caseStudyPath } from "../lib/projectRoutes";
 import {
+  beginAssistantRequest,
+  finishAssistantRequest,
+  ownsAssistantRequest,
+  useAssistantRequestBusy,
+} from "../lib/assistantRequestGate";
+import {
   configForOwner,
   getTopicAnswer,
   getOwnerName,
@@ -39,6 +45,7 @@ import {
 } from "../lib/assistantApi";
 import type { AssistantSource } from "../lib/assistantApi";
 import type { Project } from "../types/portfolio";
+import CLIResume from "./CLIResume";
 import CliCompanion from "./CliCompanion";
 import "./GuidedChat.css";
 
@@ -62,10 +69,11 @@ type GuidedTopic = {
 
 type GuidedChatProps = {
   open: boolean;
-  hideLauncher?: boolean;
+  mode: "guide" | "terminal";
   onOpen: () => void;
   onClose: () => void;
   onOpenTerminal: () => void;
+  onBackToGuide: () => void;
   onNavigateSection: (section: string) => void;
 };
 
@@ -119,16 +127,18 @@ function referencesFor(sources: unknown): Reference[] {
 
 export default function GuidedChat({
   open,
-  hideLauncher = false,
+  mode,
   onOpen,
   onClose,
   onOpenTerminal,
+  onBackToGuide,
   onNavigateSection,
 }: GuidedChatProps) {
   const [topicId, setTopicId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
   const [openAnswer, setOpenAnswer] = useState<OpenAnswer | null>(null);
+  const assistantBusy = useAssistantRequestBusy();
   const launcherRef = useRef<HTMLButtonElement>(null);
   const firstTopicRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -138,8 +148,8 @@ export default function GuidedChat({
   const wasOpen = useRef(false);
   const restoreFocus = useRef(true);
   const previousTopicId = useRef<string | null>(null);
-  const requestSequence = useRef(0);
-  const requestController = useRef<AbortController | null>(null);
+  const previousMode = useRef(mode);
+  const guideSession = useRef(0);
 
   const ownerConfig = configForOwner(guideConfig, profile.name);
   const featuredNote = selectFeaturedNote(publishedFieldNotes, ownerConfig?.featuredNoteSlug);
@@ -285,25 +295,33 @@ export default function GuidedChat({
   }, [open, topicId]);
 
   useEffect(() => {
+    if (!open || previousMode.current === mode) return;
+    previousMode.current = mode;
+    const frame = requestAnimationFrame(() => {
+      if (mode === "terminal") {
+        panelRef.current?.querySelector<HTMLInputElement>(".cli-command-input")?.focus();
+      } else if (topicId) {
+        topicIntroRef.current?.focus();
+      } else {
+        firstTopicRef.current?.focus();
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, mode, topicId]);
+
+  useEffect(() => {
     if (!open || !openAnswer || !bodyRef.current) return;
     const body = bodyRef.current;
     const frame = requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
     return () => cancelAnimationFrame(frame);
   }, [open, openAnswer, pending]);
 
-  useEffect(() => () => {
-    requestSequence.current += 1;
-    requestController.current?.abort();
-  }, []);
+  useEffect(() => () => { guideSession.current += 1; }, []);
 
   function discardPendingQuestion() {
-    const hadPendingRequest = requestController.current !== null;
-    requestSequence.current += 1;
-    // The request may already have reached the server; abandoning its UI result does not refund usage.
-    requestController.current?.abort();
-    requestController.current = null;
+    guideSession.current += 1;
     setPending(false);
-    if (hadPendingRequest) setOpenAnswer(null);
+    setOpenAnswer(null);
   }
 
   function close(restore = true) {
@@ -311,6 +329,24 @@ export default function GuidedChat({
     restoreFocus.current = restore;
     onClose();
   }
+
+  useEffect(() => {
+    if (!open) return;
+    function onGlobalKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (mode === "terminal") {
+        onBackToGuide();
+      } else {
+        discardPendingQuestion();
+        restoreFocus.current = true;
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, [open, mode, onBackToGuide, onClose]);
 
   function selectTopic(id: string | null) {
     discardPendingQuestion();
@@ -320,11 +356,6 @@ export default function GuidedChat({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      return;
-    }
     if (event.key !== "Tab" || !panelRef.current) return;
     const controls = Array.from(
       panelRef.current.querySelectorAll<HTMLElement>(
@@ -349,16 +380,16 @@ export default function GuidedChat({
   async function submitQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const submitted = question.trim();
-    if (!submitted || pending) return;
+    if (!submitted || pending || assistantBusy) return;
+    const lease = beginAssistantRequest("guide");
+    if (!lease) return;
+    const session = guideSession.current;
     setQuestion("");
     setPending(true);
     setOpenAnswer({ question: submitted, answer: "", references: [], kind: "answer" });
-    const controller = new AbortController();
-    const sequence = ++requestSequence.current;
-    requestController.current = controller;
     try {
-      const response = await queryAssistant(submitted, { signal: controller.signal });
-      if (sequence !== requestSequence.current) return;
+      const response = await queryAssistant(submitted);
+      if (!ownsAssistantRequest(lease) || session !== guideSession.current) return;
       const result = response && typeof response === "object" && !Array.isArray(response)
         ? response
         : {};
@@ -378,7 +409,7 @@ export default function GuidedChat({
         });
       }
     } catch (error) {
-      if (sequence !== requestSequence.current || controller.signal.aborted) return;
+      if (!ownsAssistantRequest(lease) || session !== guideSession.current) return;
       if (error instanceof AssistantApiError && error.code === "daily_limit") {
         setOpenAnswer({ question: submitted, answer: dailyLimitMessage(), references: [], kind: "limit" });
       } else if (error instanceof AssistantApiError && error.code === "not_configured") {
@@ -397,8 +428,9 @@ export default function GuidedChat({
         });
       }
     } finally {
-      if (sequence === requestSequence.current) {
-        requestController.current = null;
+      const ownsRequest = ownsAssistantRequest(lease);
+      finishAssistantRequest(lease);
+      if (ownsRequest && session === guideSession.current) {
         setPending(false);
       }
     }
@@ -441,30 +473,27 @@ export default function GuidedChat({
 
   return (
     <>
-      {!hideLauncher && (
-        <button
-          ref={launcherRef}
-          type="button"
-          className="guided-chat__launcher"
-          aria-label={`Chat with ${ownerName}`}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls="guided-chat-panel"
-          hidden={open}
-          onClick={onOpen}
-        >
-          <CliCompanion decorative className="guided-chat__launcher-mascot" />
-          <span>Chat with {ownerName}</span>
-          <MessageCircle size={17} aria-hidden="true" />
-        </button>
-      )}
-      {open && (
-        <>
-          <div className="guided-chat__backdrop" aria-hidden="true" onMouseDown={() => close()} />
+      <button
+        ref={launcherRef}
+        type="button"
+        className="guided-chat__launcher"
+        aria-label={`Chat with ${ownerName}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls="guided-chat-panel"
+        hidden={open}
+        onClick={onOpen}
+      >
+        <CliCompanion decorative className="guided-chat__launcher-mascot" />
+        <span>Chat with {ownerName}</span>
+        <MessageCircle size={17} aria-hidden="true" />
+      </button>
+      {open && <div className="guided-chat__backdrop" aria-hidden="true" onMouseDown={() => close()} />}
           <section
             ref={panelRef}
             id="guided-chat-panel"
-            className="guided-chat__panel"
+            className={`guided-chat__panel${mode === "terminal" ? " guided-chat__panel--terminal" : ""}`}
+            hidden={!open}
             role="dialog"
             aria-modal="true"
             aria-labelledby="guided-chat-title"
@@ -476,10 +505,13 @@ export default function GuidedChat({
                 <h2 id="guided-chat-title">Chat with {ownerName}</h2>
                 <span>Portfolio guide · AI-assisted</span>
               </div>
-              {topic && (
+              {mode === "terminal" ? (
+                <button type="button" className="guided-chat__back" onClick={onBackToGuide}>
+                  <ArrowLeft size={15} aria-hidden="true" /><span>Guide</span>
+                </button>
+              ) : topic && (
                 <button type="button" className="guided-chat__back" onClick={() => selectTopic(null)}>
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  <span>Topics</span>
+                  <ArrowLeft size={15} aria-hidden="true" /><span>Topics</span>
                 </button>
               )}
               <button ref={closeRef} type="button" className="guided-chat__close" aria-label="Close chat" onClick={() => close()}>
@@ -487,7 +519,8 @@ export default function GuidedChat({
               </button>
             </header>
 
-            <div ref={bodyRef} className="guided-chat__body">
+            <div ref={bodyRef} className={`guided-chat__body${mode === "terminal" ? " guided-chat__body--terminal" : ""}`}>
+              <div className="guided-chat__guide-content" hidden={mode === "terminal"}>
               {!topic ? (
                 <>
                   <div className="guided-chat__intro">
@@ -539,9 +572,11 @@ export default function GuidedChat({
                   )}
                 </div>
               )}
+              </div>
+              <CLIResume open={open} embedded active={mode === "terminal"} onClose={onClose} />
             </div>
 
-            <footer className="guided-chat__footer">
+            {mode === "guide" && <footer className="guided-chat__footer">
               <div className="guided-chat__footer-actions">
                 {email ? (
                   <a className="guided-chat__footer-link" href={`mailto:${encodeURIComponent(email)}`}>
@@ -553,7 +588,7 @@ export default function GuidedChat({
                     <Mail size={16} aria-hidden="true" /><span>Contact</span>
                   </button>
                 )}
-                <button className="guided-chat__footer-link" type="button" onClick={() => { close(false); onOpenTerminal(); }}>
+                <button className="guided-chat__footer-link" type="button" onClick={onOpenTerminal}>
                   <SquareTerminal size={16} aria-hidden="true" />
                   <span>Open terminal</span>
                 </button>
@@ -566,17 +601,16 @@ export default function GuidedChat({
                   onChange={(event) => setQuestion(event.target.value)}
                   placeholder="Ask an open question..."
                   maxLength={1000}
-                  disabled={pending}
+                  disabled={pending || assistantBusy}
                 />
-                <button type="submit" aria-label="Send question" disabled={!question.trim() || pending}>
+                <button type="submit" aria-label="Send question" disabled={!question.trim() || pending || assistantBusy}>
                   {pending ? <span className="guided-chat__spinner" aria-hidden="true" /> : <Send size={17} aria-hidden="true" />}
                 </button>
               </form>
+              {assistantBusy && !pending && <p className="guided-chat__config-note" role="status">An assistant question is still in progress. Local commands and guided links remain available.</p>}
               {!assistantConfigured && <p className="guided-chat__config-note">Open questions need a configured assistant; the guided links and terminal still work.</p>}
-            </footer>
+            </footer>}
           </section>
-        </>
-      )}
     </>
   );
 }
