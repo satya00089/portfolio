@@ -1346,6 +1346,10 @@
 .ed-note-body a svg { display: inline; margin-left: 3px; vertical-align: -2px; }
 .ed-note-highlight { padding: 0 .08em; background: linear-gradient(transparent 58%, color-mix(in srgb, var(--hot) 34%, transparent) 0); color: var(--ink); font-weight: 700; }
 .ed-note-body ul, .ed-note-body ol { margin: 0 0 20px; padding-left: 24px; }
+.ed-note-body ul { list-style: disc outside; }
+.ed-note-body ol { list-style: decimal outside; }
+.ed-note-body ul ul { list-style-type: circle; }
+.ed-note-body ol ol { list-style-type: lower-alpha; }
 .ed-note-body li { margin: 5px 0; padding-left: 3px; }
 .ed-note-body blockquote.ed-note-callout { margin: 28px 0 30px; padding: 17px 20px 17px 22px; border-left: 3px solid #d7a92e; background: color-mix(in srgb, #e8c45b 15%, var(--paper)); color: var(--ink); font: 16px/1.65 Georgia, "Iowan Old Style", serif; }
 .ed-note-callout p:last-child { margin-bottom: 0; }

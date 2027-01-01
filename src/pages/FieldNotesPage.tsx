@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import retryParadoxDiagram from "../assets/retry-paradox-flow.svg?url&no-inline";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Menu, Moon, Sun, X, ArrowUpRight, Search } from "lucide-react";
 import { ThemeProvider } from "../components/ThemeProvider";
@@ -147,8 +148,11 @@ const markdownComponents: Components = {
   mark: ({ children }) => <mark className="ed-note-highlight">{children}</mark>,
   img: ({ src, alt, title }) => {
     if (!src || !alt?.trim() || /(?:^|\/)\.\.(?:\/|$)/.test(src) || !/^(?:\.\/)?notes\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(src)) return null;
+    const imageSrc = fieldNotesAreDemo && src === "notes/retry-paradox-flow.svg"
+      ? retryParadoxDiagram
+      : asset(src.replace(/^\.\//, ""));
     return <figure className="ed-note-figure">
-      <img src={asset(src.replace(/^\.\//, ""))} alt={alt} loading="lazy" />
+      <img src={imageSrc} alt={alt} loading="lazy" />
       {title && <figcaption>{title}</figcaption>}
     </figure>;
   },
@@ -292,18 +296,20 @@ function FieldNoteArticle({ note }: { note: FieldNote }) {
     setActiveHeading(id);
   };
 
-  const headingByLine = new Map(headings.map((heading) => [heading.line, heading]));
-  const articleComponents: Components = {
-    ...markdownComponents,
-    h2: ({ children, node }) => {
-      const heading = headingByLine.get(node?.position?.start.line ?? -1);
-      return <h2 id={heading?.id} tabIndex={-1}>{children}</h2>;
-    },
-    h3: ({ children, node }) => {
-      const heading = headingByLine.get(node?.position?.start.line ?? -1);
-      return <h3 id={heading?.id} tabIndex={-1}>{children}</h3>;
-    },
-  };
+  const articleComponents = useMemo<Components>(() => {
+    const headingByLine = new Map(headings.map((heading) => [heading.line, heading]));
+    return {
+      ...markdownComponents,
+      h2: ({ children, node }) => {
+        const heading = headingByLine.get(node?.position?.start.line ?? -1);
+        return <h2 id={heading?.id} tabIndex={-1}>{children}</h2>;
+      },
+      h3: ({ children, node }) => {
+        const heading = headingByLine.get(node?.position?.start.line ?? -1);
+        return <h3 id={heading?.id} tabIndex={-1}>{children}</h3>;
+      },
+    };
+  }, [headings]);
 
   return (
     <main id="field-notes-main" tabIndex={-1} className="ed-notes-wrap ed-note-article">

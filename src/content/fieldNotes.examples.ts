@@ -10,7 +10,7 @@ export const exampleFieldNotes: FieldNote[] = [
     category: "System Design",
     summary: "Retries can make a transient failure survivable. Without a budget and a little context, they can also turn one slow dependency into a much louder outage.",
     minutes: 5,
-    body: `**Private layout sample.** This is an illustrative systems note, not a report of personal work or a published Field Note. A ==bounded retry== is the point to keep visible; ordinary bold stays separate.
+    body: `**Private layout sample.** This is an illustrative systems note, not a report of personal work or a published Field Note. A ==bounded retry== is the point to keep visible; ordinary bold stays separate. Inline \`==code stays literal==\` is left alone.
 
 > **Quick answer.** Retry only when the operation is safe to repeat, the failure may be temporary, and the next attempt still fits inside a fixed time and attempt budget.
 
@@ -32,11 +32,18 @@ Before retrying, check three things:
 - The error is plausibly temporary rather than a validation or permission failure.
 - There is enough time left for another attempt and a useful response.
 
+The safe path is ordered, too:
+
+1. Carry the original deadline forward.
+2. Check whether this operation can be repeated safely.
+3. Return the result or stop when the budget is spent.
+
 ## A small policy sketch
 
 This illustrative TypeScript keeps the limits explicit. It does not include a transport or production retry library.
 
 \`\`\`ts
+// ## A fenced heading stays code, not a TOC entry
 type RetryState = { attempts: number; deadlineMs: number };
 
 function mayRetry(state: RetryState, nowMs: number, retryable: boolean) {
