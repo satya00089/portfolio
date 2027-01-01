@@ -4,6 +4,76 @@ import type { FieldNote } from "./fieldNotes";
 // These are illustrative learning examples, never personal work history.
 export const exampleFieldNotes: FieldNote[] = [
   {
+    slug: "retry-paradox",
+    title: "The retry paradox",
+    date: "2025-08-12",
+    category: "System Design",
+    summary: "Retries can make a transient failure survivable. Without a budget and a little context, they can also turn one slow dependency into a much louder outage.",
+    minutes: 5,
+    body: `**Private layout sample.** This is an illustrative systems note, not a report of personal work or a published Field Note. A ==bounded retry== is the point to keep visible; ordinary bold stays separate.
+
+> **Quick answer.** Retry only when the operation is safe to repeat, the failure may be temporary, and the next attempt still fits inside a fixed time and attempt budget.
+
+## The loop people actually see
+
+A request times out. The client tries again. If the first request was still running, both attempts may now be doing the same work. Add a few layers of clients and queues and a small slowdown gets amplified into a pile of duplicate traffic.
+
+![A request enters a service, meets a temporary timeout, and makes one bounded retry before returning a result.](notes/retry-paradox-flow.svg "A retry is useful only while the shared budget has room.")
+
+### Keep the retry budget visible
+
+An attempt count is easier to reason about when it travels with a deadline. The deadline gives the whole operation a stopping point; the budget prevents each layer from inventing another round.
+
+## Put a boundary around the retry
+
+Before retrying, check three things:
+
+- The operation is idempotent, or has a stable idempotency key.
+- The error is plausibly temporary rather than a validation or permission failure.
+- There is enough time left for another attempt and a useful response.
+
+## A small policy sketch
+
+This illustrative TypeScript keeps the limits explicit. It does not include a transport or production retry library.
+
+\`\`\`ts
+type RetryState = { attempts: number; deadlineMs: number };
+
+function mayRetry(state: RetryState, nowMs: number, retryable: boolean) {
+  return retryable && state.attempts < 2 && nowMs < state.deadlineMs;
+}
+\`\`\`
+
+## Two defaults, two outcomes
+
+| Choice | What it protects | What to watch |
+| --- | --- | --- |
+| Bounded attempts | Caps repeated work | A final failure still needs a clear response |
+| Shared deadline | Keeps total waiting finite | Leave time to return a useful result |
+| Jittered delay | Spreads synchronized retries | Keep the delay inside the same budget |
+
+## Make the next step legible
+
+When the budget ends, stop retrying and return a stable error with a request identifier. A service may use a temporary response such as [HTTP 503](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503), but the caller still needs to know whether retrying is safe and what to do next.
+
+### One rule to keep
+
+Retries should absorb a small, temporary failure. They should not hide a permanent one, multiply the work, or leave a caller waiting without an end.
+
+## A calmer failure path
+
+The paradox has a plain answer: reliability comes from bounded retries plus an honest stop condition. More attempts alone are just more attempts.
+
+## When the call fails
+
+Use the same request identifier when inspecting the result.
+
+## When the call fails
+
+Keep the fallback explicit; repeated headings still need distinct, stable links.`,
+    sources: [],
+  },
+  {
     slug: "operational-complexity",
     title: "Designing a calmer path through operational complexity",
     date: "2025-06-18",
