@@ -141,6 +141,11 @@ function ArticleLink({ href, children }: { href?: string; children?: React.React
 
 const markdownComponents: Components = {
   a: ({ href, children }) => <ArticleLink href={href}>{children}</ArticleLink>,
+  p: ({ children, node }) => {
+    const blockChildren = (node as unknown as { children?: Array<{ type: string; tagName?: string }> }).children;
+    const standaloneImage = blockChildren?.length === 1 && blockChildren[0].type === "element" && blockChildren[0].tagName === "img";
+    return standaloneImage ? <>{children}</> : <p>{children}</p>;
+  },
   pre: ({ children }) => <pre className="ed-note-code" tabIndex={0}>{children}</pre>,
   code: ({ children, className }) => <code className={className}>{children}</code>,
   blockquote: ({ children }) => <blockquote className="ed-note-callout">{children}</blockquote>,
