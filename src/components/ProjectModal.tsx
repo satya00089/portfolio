@@ -84,7 +84,7 @@ export const ProjectModal: React.FC<{
         </div>
       )}
 
-      <div className="project-dialog__body">
+      <div className="project-dialog__body" aria-label="Project details" tabIndex={0}>
         {activeTab === "details" ? (
           <div id="project-panel-details" role={iframeAllowed ? "tabpanel" : undefined} aria-labelledby={iframeAllowed ? "project-tab-details" : undefined}>
             <ProjectPreview project={project} />
@@ -105,7 +105,7 @@ export const ProjectModal: React.FC<{
             {readme && (
               <details className="project-dialog__readme">
                 <summary>Read project README <span aria-hidden="true">＋</span></summary>
-                <div className="markdown-body"><Suspense fallback={<p>Loading README…</p>}><ReactMarkdown remarkPlugins={[remarkGfm]}>{readme}</ReactMarkdown></Suspense></div>
+                <div className="markdown-body"><Suspense fallback={<p>Loading README…</p>}><ReactMarkdown components={{ pre: ({ children }) => <pre tabIndex={0}>{children}</pre> }} remarkPlugins={[remarkGfm]}>{readme}</ReactMarkdown></Suspense></div>
               </details>
             )}
           </div>

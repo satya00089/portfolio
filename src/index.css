@@ -38,9 +38,6 @@
       transparent 30px
     );
   --hero-panel-stripe-opacity: 0.34;
-  --scrollbar-thumb: rgba(15, 23, 42, 0.28);
-  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.42);
-  --scrollbar-track: rgba(148, 163, 184, 0.14);
 }
 
 /* dark theme tokens */
@@ -74,9 +71,6 @@
       transparent 30px
     );
   --hero-panel-stripe-opacity: 0.24;
-  --scrollbar-thumb: rgba(255, 255, 255, 0.28);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.44);
-  --scrollbar-track: rgba(255, 255, 255, 0.08);
 }
 
 /* apply defaults so non-Tailwind elements inherit colors */
@@ -85,6 +79,11 @@ body {
   background-color: var(--bg);
   color: var(--text);
   position: relative;
+}
+
+html,
+body,
+* {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
 }
@@ -114,19 +113,56 @@ body {
 /* Global scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
+  background-color: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
-  border-radius: 4px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  transition: background-color 120ms ease-out;
 }
 
-::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
   background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::-webkit-scrollbar-thumb {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  html,
+  body,
+  * {
+    scrollbar-color: auto;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: Canvas;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: ButtonText;
+    border-color: Canvas;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: Highlight;
+  }
 }
 
 /* print overrides */

@@ -16,9 +16,17 @@
   --panel-border-color: #d8d2c5;
   --panel-light-shadow: 0 12px 32px rgb(55 53 43 / 8%);
   --hero-panel-bg: var(--bg);
-  --scrollbar-thumb: #a6a294;
-  --scrollbar-thumb-hover: #58684a;
-  --scrollbar-track: #e7e2d8;
+  --scrollbar-track: transparent;
+}
+
+:root {
+  --scrollbar-thumb: #8b8980;
+  --scrollbar-thumb-hover: #686b63;
+}
+
+.dark {
+  --scrollbar-thumb: #81857c;
+  --scrollbar-thumb-hover: #a6aa9f;
 }
 
 html {
@@ -409,6 +417,17 @@ button:focus-visible,
 @keyframes cli-blob-blink {
   0%, 44%, 54%, 100% { transform: scaleY(1); }
   48%, 50% { transform: scaleY(.12); }
+}
+
+:where(
+  .cli-output,
+  .project-dialog__body,
+  .ed-note-code,
+  .cli-markdown pre,
+  .project-dialog__readme .markdown-body pre
+):focus-visible {
+  outline: 2px solid var(--scrollbar-thumb-hover);
+  outline-offset: -2px;
 }
 
 .cli-input-row {

@@ -514,7 +514,10 @@ export default function CLIResume({ open = false, onClose }: Props) {
           <div className="cli-assistant-response">
             {h.assistant && <CliCompanion className="cli-assistant-response__icon" />}
             {h.text && <div className="cli-markdown leading-relaxed" style={{ color: "var(--text)" }}>
-              <ReactMarkdown components={{ a: ({ children }) => <span>{children}</span> }}>{h.text}</ReactMarkdown>
+              <ReactMarkdown components={{
+                a: ({ children }) => <span>{children}</span>,
+                pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
+              }}>{h.text}</ReactMarkdown>
             </div>}
           </div>
         ) : (
@@ -655,7 +658,10 @@ export default function CLIResume({ open = false, onClose }: Props) {
               <div
                 ref={wrapperRef}
                 className="cli-output min-h-0 overflow-y-auto font-mono text-sm p-4"
+                role="log"
+                aria-label="CLI output"
                 aria-live="polite"
+                tabIndex={0}
                 style={{
                   maxHeight: fullscreen ? "calc(100dvh - 116px)" : "70vh",
                   background: "transparent",
