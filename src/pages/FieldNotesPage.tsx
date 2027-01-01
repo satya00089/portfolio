@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import retryParadoxDiagram from "../assets/retry-paradox-flow.svg?url&no-inline";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Menu, Moon, Sun, X, ArrowUpRight, Search } from "lucide-react";
 import { ThemeProvider } from "../components/ThemeProvider";
@@ -149,7 +148,7 @@ const markdownComponents: Components = {
   img: ({ src, alt, title }) => {
     if (!src || !alt?.trim() || /(?:^|\/)\.\.(?:\/|$)/.test(src) || !/^(?:\.\/)?notes\/[\w./-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(src)) return null;
     const imageSrc = fieldNotesAreDemo && src === "notes/retry-paradox-flow.svg"
-      ? retryParadoxDiagram
+      ? `${import.meta.env.BASE_URL}src/assets/retry-paradox-flow.svg`
       : asset(src.replace(/^\.\//, ""));
     return <figure className="ed-note-figure">
       <img src={imageSrc} alt={alt} loading="lazy" />
