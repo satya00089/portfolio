@@ -16,9 +16,17 @@
   --panel-border-color: #d8d2c5;
   --panel-light-shadow: 0 12px 32px rgb(55 53 43 / 8%);
   --hero-panel-bg: var(--bg);
-  --scrollbar-thumb: #a6a294;
-  --scrollbar-thumb-hover: #58684a;
-  --scrollbar-track: #e7e2d8;
+  --scrollbar-track: transparent;
+}
+
+:root {
+  --scrollbar-thumb: #8b8980;
+  --scrollbar-thumb-hover: #686b63;
+}
+
+.dark {
+  --scrollbar-thumb: #81857c;
+  --scrollbar-thumb-hover: #a6aa9f;
 }
 
 html {
@@ -383,28 +391,43 @@ button:focus-visible,
   width: 1.25em;
   height: 1.25em;
   flex: none;
-  vertical-align: -.2em;
+  vertical-align: -.25em;
   overflow: visible;
 }
 
-.cli-companion--thinking {
-  animation: cli-companion-float 1.6s ease-in-out infinite;
-}
-
-.cli-companion--thinking .cli-companion__dot {
+.cli-companion__blob,
+.cli-companion__eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: cli-companion-dot 1.6s ease-in-out infinite;
 }
 
-@keyframes cli-companion-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1px); }
+.cli-companion--thinking .cli-companion__blob {
+  animation: cli-blob-squish 2.8s ease-in-out infinite;
 }
 
-@keyframes cli-companion-dot {
-  0%, 100% { opacity: .72; transform: scale(.86); }
-  50% { opacity: 1; transform: scale(1.12); }
+.cli-companion--thinking .cli-companion__eye {
+  animation: cli-blob-blink 2.8s linear infinite;
+}
+
+@keyframes cli-blob-squish {
+  0%, 43%, 56%, 100% { transform: scale(1, 1); }
+  48%, 51% { transform: scale(1.025, .96); }
+}
+
+@keyframes cli-blob-blink {
+  0%, 44%, 54%, 100% { transform: scaleY(1); }
+  48%, 50% { transform: scaleY(.12); }
+}
+
+:where(
+  .cli-output,
+  .project-dialog__body,
+  .ed-note-code,
+  .cli-markdown pre,
+  .project-dialog__readme .markdown-body pre
+):focus-visible {
+  outline: 2px solid var(--scrollbar-thumb-hover);
+  outline-offset: -2px;
 }
 
 .cli-input-row {
@@ -561,8 +584,8 @@ footer svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cli-companion--thinking,
-  .cli-companion--thinking .cli-companion__dot {
+  .cli-companion--thinking .cli-companion__blob,
+  .cli-companion--thinking .cli-companion__eye {
     animation: none;
   }
 

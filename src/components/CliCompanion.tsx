@@ -21,28 +21,25 @@ export default function CliCompanion({
       focusable="false"
     >
       <path
-        className="cli-companion__body"
-        d="M15.9 3.5c5.6 0 9.2 4.1 9.2 9.6v4.5c0 5.3-3.7 9.1-9.2 9.1s-9.2-3.8-9.2-9.1v-4.5c0-5.5 3.6-9.6 9.2-9.6Z"
-        fill="var(--cli-paper, #f3f2ee)"
-        stroke="var(--cli-ink, #171817)"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <circle cx="11.8" cy="14" r="1.15" fill="var(--cli-ink, #171817)" />
-      <circle cx="19.2" cy="14" r="1.15" fill="var(--cli-ink, #171817)" />
-      <path
-        d="M13.1 18.6c1.6 1.5 3.8 1.5 5.4 0"
-        fill="none"
-        stroke="var(--cli-accent, #ad3828)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <circle
-        className="cli-companion__dot"
-        cx="26.3"
-        cy="7.2"
-        r="2.2"
+        className="cli-companion__blob"
+        d="M16.3 3.2c2.5-.1 4.1 1.5 5.7 3.1 2.6.5 4.7 2.2 4.3 4.8 1.4 2 1.5 4.5-.3 6.2.4 2.7-1.2 4.8-3.8 5.1-1.4 2.4-3.7 3.4-6.1 2.5-2.1 1.8-4.9 1.1-6.2-.7-2.8-.3-4.4-2.5-3.9-5.2-1.8-1.8-1.7-4.6.1-6.4-.5-2.6 1.2-4.5 3.7-4.7 1.2-2.4 3.7-3.5 6.5-2.8Z"
         fill="var(--cli-accent, #ad3828)"
+      />
+      <ellipse
+        className="cli-companion__eye"
+        cx="12.1"
+        cy="14.3"
+        rx="1.35"
+        ry="1.65"
+        fill="var(--cli-ink, #171817)"
+      />
+      <ellipse
+        className="cli-companion__eye"
+        cx="19.5"
+        cy="13.9"
+        rx="1.35"
+        ry="1.65"
+        fill="var(--cli-ink, #171817)"
       />
     </svg>
   );
