@@ -30,9 +30,9 @@ function dailyLimitMessage(now = new Date()) {
     timeStyle: "short",
   });
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const localReset = timeZone ? `${localTime} (${timeZone})` : localTime;
+  const localReset = timeZone ? `${localTime} ${timeZone}` : localTime;
 
-  return `The shared daily assistant allowance is used up. It resets at 00:00 UTC on ${resetDate} (${localReset} local time). Local résumé and notes commands still work.\n`;
+  return `Alright, I’m calling it a day. Even my digital self needs a breather. Let’s pick this up again soon.\nAI chat is available again at ${resetDate} 00:00 UTC (5:30 AM IST; your local time: ${localReset}). Local résumé and notes commands still work.\n`;
 }
 
 type Props = { open?: boolean; onClose?: () => void };
@@ -54,10 +54,9 @@ export default function CLIResume({ open = false, onClose }: Props) {
 
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<HistoryItem[]>([
-    { kind: "out", text: `Welcome — type "help" to see commands.` },
     {
       kind: "out",
-      text: `Loaded resume for ${resumeData.personal.name} (${resumeData.personal.title})\n`,
+      text: `Welcome — type "help" to see commands.\nYou’re chatting with an AI-powered representation of ${resumeData.personal.name}, not live replies. I answer from the public résumé and published Field Notes.\n`,
     },
   ]);
   const [processing, setProcessing] = useState(false);
