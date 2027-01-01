@@ -23,6 +23,12 @@ import { asset } from "../config/site";
 import { safeExternalUrl, notePath, publishedFieldNotes } from "../content/fieldNotes";
 import { caseStudyPath } from "../lib/projectRoutes";
 import {
+  beginAssistantRequest,
+  finishAssistantRequest,
+  ownsAssistantRequest,
+  useAssistantRequestBusy,
+} from "../lib/assistantRequestGate";
+import {
   configForOwner,
   getTopicAnswer,
   getOwnerName,
@@ -132,6 +138,7 @@ export default function GuidedChat({
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
   const [openAnswer, setOpenAnswer] = useState<OpenAnswer | null>(null);
+  const assistantBusy = useAssistantRequestBusy();
   const launcherRef = useRef<HTMLButtonElement>(null);
   const firstTopicRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -142,8 +149,7 @@ export default function GuidedChat({
   const restoreFocus = useRef(true);
   const previousTopicId = useRef<string | null>(null);
   const previousMode = useRef(mode);
-  const requestSequence = useRef(0);
-  const requestController = useRef<AbortController | null>(null);
+  const guideSession = useRef(0);
 
   const ownerConfig = configForOwner(guideConfig, profile.name);
   const featuredNote = selectFeaturedNote(publishedFieldNotes, ownerConfig?.featuredNoteSlug);
@@ -310,19 +316,12 @@ export default function GuidedChat({
     return () => cancelAnimationFrame(frame);
   }, [open, openAnswer, pending]);
 
-  useEffect(() => () => {
-    requestSequence.current += 1;
-    requestController.current?.abort();
-  }, []);
+  useEffect(() => () => { guideSession.current += 1; }, []);
 
   function discardPendingQuestion() {
-    const hadPendingRequest = requestController.current !== null;
-    requestSequence.current += 1;
-    // The request may already have reached the server; abandoning its UI result does not refund usage.
-    requestController.current?.abort();
-    requestController.current = null;
+    guideSession.current += 1;
     setPending(false);
-    if (hadPendingRequest) setOpenAnswer(null);
+    setOpenAnswer(null);
   }
 
   function close(restore = true) {
@@ -381,16 +380,16 @@ export default function GuidedChat({
   async function submitQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const submitted = question.trim();
-    if (!submitted || pending) return;
+    if (!submitted || pending || assistantBusy) return;
+    const lease = beginAssistantRequest("guide");
+    if (!lease) return;
+    const session = guideSession.current;
     setQuestion("");
     setPending(true);
     setOpenAnswer({ question: submitted, answer: "", references: [], kind: "answer" });
-    const controller = new AbortController();
-    const sequence = ++requestSequence.current;
-    requestController.current = controller;
     try {
-      const response = await queryAssistant(submitted, { signal: controller.signal });
-      if (sequence !== requestSequence.current) return;
+      const response = await queryAssistant(submitted);
+      if (!ownsAssistantRequest(lease) || session !== guideSession.current) return;
       const result = response && typeof response === "object" && !Array.isArray(response)
         ? response
         : {};
@@ -410,7 +409,7 @@ export default function GuidedChat({
         });
       }
     } catch (error) {
-      if (sequence !== requestSequence.current || controller.signal.aborted) return;
+      if (!ownsAssistantRequest(lease) || session !== guideSession.current) return;
       if (error instanceof AssistantApiError && error.code === "daily_limit") {
         setOpenAnswer({ question: submitted, answer: dailyLimitMessage(), references: [], kind: "limit" });
       } else if (error instanceof AssistantApiError && error.code === "not_configured") {
@@ -429,8 +428,9 @@ export default function GuidedChat({
         });
       }
     } finally {
-      if (sequence === requestSequence.current) {
-        requestController.current = null;
+      const ownsRequest = ownsAssistantRequest(lease);
+      finishAssistantRequest(lease);
+      if (ownsRequest && session === guideSession.current) {
         setPending(false);
       }
     }
@@ -601,12 +601,13 @@ export default function GuidedChat({
                   onChange={(event) => setQuestion(event.target.value)}
                   placeholder="Ask an open question..."
                   maxLength={1000}
-                  disabled={pending}
+                  disabled={pending || assistantBusy}
                 />
-                <button type="submit" aria-label="Send question" disabled={!question.trim() || pending}>
+                <button type="submit" aria-label="Send question" disabled={!question.trim() || pending || assistantBusy}>
                   {pending ? <span className="guided-chat__spinner" aria-hidden="true" /> : <Send size={17} aria-hidden="true" />}
                 </button>
               </form>
+              {assistantBusy && !pending && <p className="guided-chat__config-note" role="status">An assistant question is still in progress. Local commands and guided links remain available.</p>}
               {!assistantConfigured && <p className="guided-chat__config-note">Open questions need a configured assistant; the guided links and terminal still work.</p>}
             </footer>}
           </section>

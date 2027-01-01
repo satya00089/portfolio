@@ -365,6 +365,15 @@ button:focus-visible,
   line-height: 1.7;
 }
 
+.cli-request-status {
+  margin: 0 0 .75rem;
+  padding: .45rem .6rem;
+  border-left: 2px solid var(--cli-accent);
+  background: var(--cli-surface);
+  color: var(--cli-muted);
+  font-size: .8rem;
+}
+
 .cli-markdown > :first-child { margin-top: 0; }
 .cli-markdown > :last-child { margin-bottom: 0; }
 .cli-markdown p { margin: 0 0 .75rem; white-space: pre-wrap; }

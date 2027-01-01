@@ -4,6 +4,12 @@ import { PORTFOLIO_INFO } from "../config/portfolioData";
 
 import { ragApiUrl } from "../config/site";
 import { AssistantApiError, dailyLimitMessage, queryAssistant } from "../lib/assistantApi";
+import {
+  beginAssistantRequest,
+  finishAssistantRequest,
+  ownsAssistantRequest,
+  useAssistantRequestBusy,
+} from "../lib/assistantRequestGate";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { fieldNotes, publishedFieldNotes, notePath } from "../content/fieldNotes";
@@ -38,9 +44,11 @@ export default function CLIResume({ open = false, onClose, embedded = false, act
   const [processing, setProcessing] = useState(false);
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [cmdIndex, setCmdIndex] = useState<number | null>(null);
+  const requestBusy = useAssistantRequestBusy();
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const terminalSession = useRef(0);
 
   const handleClose = useCallback(() => {
     if (embedded) {
@@ -53,7 +61,15 @@ export default function CLIResume({ open = false, onClose, embedded = false, act
     onClose?.();
   }, [embedded, onClose]);
 
-  useEffect(() => setVisible(open), [open]);
+  useEffect(() => {
+    setVisible(open);
+    if (!open) {
+      terminalSession.current += 1;
+      setProcessing(false);
+    }
+  }, [open]);
+
+  useEffect(() => () => { terminalSession.current += 1; }, []);
 
   useEffect(() => {
     if (visible && !minimized && (!embedded || active)) inputRef.current?.focus();
@@ -394,9 +410,16 @@ export default function CLIResume({ open = false, onClose, embedded = false, act
   }
 
   async function askAssistant(question: string) {
+    const lease = beginAssistantRequest("terminal");
+    if (!lease) {
+      await typeOut("Another assistant question is still in progress. Please wait before asking again; local commands remain available.\n");
+      return;
+    }
+    const session = terminalSession.current;
     setProcessing(true);
     try {
       const resp = await queryAssistant(question);
+      if (!ownsAssistantRequest(lease) || session !== terminalSession.current) return;
       if (typeof resp?.answer !== "string" || !resp.answer.trim()) {
         await typeOut("The assistant could not produce an answer. Local commands still work.\n");
         return;
@@ -416,13 +439,16 @@ export default function CLIResume({ open = false, onClose, embedded = false, act
         }
       }
     } catch (error) {
+      if (!ownsAssistantRequest(lease) || session !== terminalSession.current) return;
       if (error instanceof AssistantApiError && error.code === "daily_limit") {
         await typeOut(dailyLimitMessage());
       } else {
         await typeOut("Assistant unavailable right now. Local résumé and notes commands still work.\n");
       }
     } finally {
-      setProcessing(false);
+      const ownsRequest = ownsAssistantRequest(lease);
+      finishAssistantRequest(lease);
+      if (ownsRequest && session === terminalSession.current) setProcessing(false);
     }
   }
 
@@ -624,6 +650,7 @@ export default function CLIResume({ open = false, onClose, embedded = false, act
                   if (atTop || atBottom) e.stopPropagation();
                 }}
               >
+                {requestBusy && !processing && <p className="cli-request-status" role="status">An assistant question is in progress. Local commands remain available.</p>}
                 {renderHistory()}
                 {processing && <CliCompanion state="thinking" className="ml-2" />}
               </div>
