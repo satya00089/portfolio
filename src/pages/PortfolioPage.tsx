@@ -20,7 +20,7 @@ import type { Project } from "../types/portfolio";
 import { ProjectModal } from "../components/ProjectModal";
 import { EditorialProjectCover } from "../components/EditorialProjectCover";
 import { hasEditorialProjectCover } from "../config/editorialProjectCovers";
-import CLIResume from "../components/CLIResume";
+import GuidedChat from "../components/GuidedChat";
 import { GitHubCity } from "../components/GitHubCity";
 import { WORLD_LAND_PATH } from "../assets/worldLand";
 import "../editorial.css";
@@ -444,7 +444,8 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
 
 function PortfolioContent() {
   const [selected, setSelected] = useState<Project | null>(null);
-  const [showCLI, setShowCLI] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantMode, setAssistantMode] = useState<"guide" | "terminal">("guide");
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<string>("about");
   const { dark, toggle } = useTheme();
@@ -570,15 +571,6 @@ function PortfolioContent() {
           </button>
           <button
             type="button"
-            className="ed-pill ed-cli"
-            aria-label="Open CLI résumé"
-            onClick={() => setShowCLI(true)}
-          >
-            CLI <span>résumé</span>
-            <ArrowUpRight size={15} />
-          </button>
-          <button
-            type="button"
             className="ed-icon-button ed-mobile-toggle"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={menuOpen}
@@ -589,7 +581,18 @@ function PortfolioContent() {
           </button>
         </div>
       </header>
-      <CLIResume open={showCLI} onClose={() => setShowCLI(false)} />
+      <GuidedChat
+        open={assistantOpen}
+        mode={assistantMode}
+        onOpen={() => {
+          setAssistantMode("guide");
+          setAssistantOpen(true);
+        }}
+        onClose={() => setAssistantOpen(false)}
+        onOpenTerminal={() => setAssistantMode("terminal")}
+        onBackToGuide={() => setAssistantMode("guide")}
+        onNavigateSection={(section) => scrollToSection(section)}
+      />
       <main>
         <EditorialHero />
         <section id="projects" tabIndex={-1} className="ed-section">
