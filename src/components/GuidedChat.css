@@ -110,7 +110,7 @@
 
 .guided-chat__header-titles span {
   color: var(--chat-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -123,8 +123,8 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-width: 34px;
-  min-height: 34px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -262,7 +262,7 @@
 .guided-chat__topic small,
 .guided-chat__action small {
   color: var(--chat-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
 
@@ -317,7 +317,7 @@
 .guided-chat__answer-row p {
   margin: 0;
   color: var(--chat-ink);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -361,7 +361,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 44px;
   padding: 3px 4px;
   border: 0;
   background: transparent;
@@ -384,7 +384,7 @@
 .guided-chat__composer {
   display: flex;
   align-items: center;
-  min-height: 43px;
+  min-height: 52px;
   gap: 8px;
   padding: 4px 5px 4px 12px;
   border: 1px solid var(--chat-line);
@@ -400,13 +400,13 @@
 .guided-chat__composer input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 32px;
+  min-height: 44px;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--chat-ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .guided-chat__composer input::placeholder {
@@ -417,8 +417,8 @@
 .guided-chat__composer button {
   display: grid;
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border: 0;
   border-radius: 6px;

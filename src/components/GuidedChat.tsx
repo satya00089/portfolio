@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import {
   ArrowLeft,
@@ -18,9 +18,19 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
+import site from "../config/siteSettings.json";
 import { asset } from "../config/site";
 import { safeExternalUrl, notePath, publishedFieldNotes } from "../content/fieldNotes";
 import { caseStudyPath } from "../lib/projectRoutes";
+import {
+  configForOwner,
+  getTopicAnswer,
+  getOwnerName,
+  renderWelcomeHeadline,
+  selectFeaturedNote,
+  selectFeaturedProjects,
+} from "../lib/guidedChatModel";
+import type { GuidedChatConfig, GuidedTopicId } from "../lib/guidedChatModel";
 import {
   AssistantApiError,
   assistantConfigured,
@@ -67,150 +77,34 @@ type OpenAnswer = {
   kind: "answer" | "limit" | "error";
 };
 
+const guideConfig = site.guidedChat as GuidedChatConfig | undefined;
+
 const projects = [
   ...(PORTFOLIO_INFO.projects ?? []),
   ...(PORTFOLIO_INFO.clientWork?.projects ?? []),
 ];
-const latestNote = publishedFieldNotes[0];
 const profile = PORTFOLIO_INFO.personal;
 const email = profile.contact?.email;
+const ownerName = getOwnerName(profile.name);
 
-function findProject(id: string) {
-  return projects.find((project) => project.id === id);
-}
-
-function projectAction(
-  project: Project | undefined,
-  detail: string,
-  fallbackSection = "projects",
-): GuidedAction {
-  const to = project ? caseStudyPath(project) : undefined;
-  const href = !to && project?.href ? safeExternalUrl(project.href) ?? undefined : undefined;
+function projectAction(project: Project): GuidedAction | null {
+  const to = caseStudyPath(project);
+  const href = !to && project.href ? safeExternalUrl(project.href) ?? undefined : undefined;
+  if (!to && !href) return null;
   return {
-    label: project?.title ?? "Browse my work",
-    detail: project?.short ?? detail,
+    label: project.title,
+    detail: project.short ?? "A selected project",
     icon: BriefcaseBusiness,
-    ...(to ? { to } : href ? { href } : { section: fallbackSection }),
+    ...(to ? { to } : { href }),
   };
 }
 
-const diagramwise = findProject("diagramwise");
-const testThat = findProject("test-that");
-const learnAlgo = findProject("learn-algo");
-
-const topics: GuidedTopic[] = [
-  {
-    id: "work",
-    label: "Explore my work",
-    detail: "Projects and case studies",
-    icon: Compass,
-    answer:
-      "Most of my work sits between the product people use and the systems underneath it. Diagramwise is a good place to see how I approach a complex workspace.",
-    actions: [
-      projectAction(diagramwise, "A system design workspace"),
-      projectAction(testThat, "AI-assisted browser testing"),
-      {
-        label: "Browse all projects",
-        detail: "See selected builds and client work",
-        icon: ArrowUpRight,
-        section: "projects",
-      },
-    ],
-  },
-  {
-    id: "hiring",
-    label: "I’m hiring",
-    detail: "Experience, résumé and contact",
-    icon: BriefcaseBusiness,
-    answer:
-      "If you’re hiring for full-stack, platform or applied AI engineering, my experience spans product interfaces, Python services and cloud delivery. Here are the useful next steps.",
-    actions: [
-      {
-        label: "View my résumé",
-        detail: "Roles, skills and experience",
-        icon: ArrowUpRight,
-        to: "/resume",
-      },
-      {
-        label: "Open résumé PDF",
-        detail: "A print-ready copy",
-        icon: ExternalLink,
-        href: asset(PORTFOLIO_INFO.meta?.pdf ?? "resume.pdf"),
-      },
-      {
-        label: "Get in touch",
-        detail: email ? `Email ${email}` : "Use the contact section",
-        icon: Mail,
-        ...(email ? { href: `mailto:${encodeURIComponent(email)}` } : { section: "contact" }),
-      },
-    ],
-  },
-  {
-    id: "engineering",
-    label: "AI & engineering",
-    detail: "Applied AI, systems and guardrails",
-    icon: BrainCircuit,
-    answer:
-      "I’ve worked on agentic workflows, retrieval and engineering automation. I also wrote down what I learned while testing this portfolio assistant’s boundaries.",
-    actions: [
-      ...(latestNote
-        ? [{
-            label: "Read my AI assistant note",
-            detail: latestNote.title,
-            icon: BookOpen,
-            to: notePath(latestNote.slug),
-          }]
-        : [{
-            label: "Browse Field Notes",
-            detail: "Notes on systems and engineering",
-            icon: BookOpen,
-            to: "/notes",
-          }]),
-      projectAction(testThat, "AI-assisted browser testing"),
-      {
-        label: "See relevant experience",
-        detail: "Agent workflows and engineering automation",
-        icon: ArrowUpRight,
-        to: "/resume",
-      },
-    ],
-  },
-  {
-    id: "learning",
-    label: "What I’m learning",
-    detail: "Field Notes and ideas in practice",
-    icon: BookOpen,
-    answer:
-      "I keep Field Notes on the decisions and edge cases that change how I build. They’re a short record of the thinking behind the work, not a grand theory of everything.",
-    actions: [
-      ...(latestNote
-        ? [{
-            label: "Open the latest Field Note",
-            detail: latestNote.title,
-            icon: BookOpen,
-            to: notePath(latestNote.slug),
-          }]
-        : [{
-            label: "Browse Field Notes",
-            detail: "Notes on systems and engineering",
-            icon: BookOpen,
-            to: "/notes",
-          }]),
-      {
-        label: "All Field Notes",
-        detail: "Browse the complete notes list",
-        icon: ArrowUpRight,
-        to: "/notes",
-      },
-      projectAction(learnAlgo, "An interactive learning project"),
-    ],
-  },
-];
-
-function referencesFor(sources: AssistantSource[] | undefined): Reference[] {
+function referencesFor(sources: unknown): Reference[] {
   if (!Array.isArray(sources)) return [];
   const references: Reference[] = [];
-  for (const source of sources) {
+  for (const value of sources) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    const source = value as AssistantSource;
     if (source.kind === "field-note" && typeof source.slug === "string") {
       const note = publishedFieldNotes.find((candidate) => candidate.slug === source.slug);
       if (note && !references.some((item) => item.slug === note.slug)) {
@@ -236,11 +130,138 @@ export default function GuidedChat({
   const [pending, setPending] = useState(false);
   const [openAnswer, setOpenAnswer] = useState<OpenAnswer | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const firstTopicRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const topicIntroRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const restoreFocus = useRef(true);
-  const topic = useMemo(() => topics.find((item) => item.id === topicId), [topicId]);
+  const previousTopicId = useRef<string | null>(null);
+  const requestSequence = useRef(0);
+  const requestController = useRef<AbortController | null>(null);
+
+  const ownerConfig = configForOwner(guideConfig, profile.name);
+  const featuredNote = selectFeaturedNote(publishedFieldNotes, ownerConfig?.featuredNoteSlug);
+  const featuredProjects = (id: GuidedTopicId) =>
+    selectFeaturedProjects(projects, ownerConfig?.featuredProjectIds?.[id])
+      .map(projectAction)
+      .filter((action): action is GuidedAction => action !== null);
+  const workProjectActions = featuredProjects("work");
+  const engineeringProjectActions = featuredProjects("engineering");
+  const learningProjectActions = featuredProjects("learning");
+  const allProjectsAction = projects.length > 0
+    ? {
+        label: "Browse all projects",
+        detail: "See selected builds and client work",
+        icon: ArrowUpRight,
+        section: "projects",
+      }
+    : null;
+  const noteAction: GuidedAction | null = featuredNote
+    ? {
+        label: "Open latest Field Note",
+        detail: featuredNote.title,
+        icon: BookOpen,
+        to: notePath(featuredNote.slug),
+      }
+    : null;
+  const topics: GuidedTopic[] = [
+    {
+      id: "work",
+      label: "Explore my work",
+      detail: projects.length ? "Projects and case studies" : "Selected work and experience",
+      icon: Compass,
+      answer: getTopicAnswer(ownerConfig, "work", {
+        projectCount: projects.length,
+        featuredProjectCount: workProjectActions.length,
+        hasNote: Boolean(featuredNote),
+      }),
+      actions: [...workProjectActions, ...(allProjectsAction ? [allProjectsAction] : [])],
+    },
+    {
+      id: "hiring",
+      label: "I’m hiring",
+      detail: "Experience, résumé and contact",
+      icon: BriefcaseBusiness,
+      answer: getTopicAnswer(ownerConfig, "hiring", {
+        projectCount: projects.length,
+        featuredProjectCount: 0,
+        hasNote: Boolean(featuredNote),
+      }),
+      actions: [
+        {
+          label: "View my résumé",
+          detail: "Roles, skills and experience",
+          icon: ArrowUpRight,
+          to: "/resume",
+        },
+        ...(PORTFOLIO_INFO.meta?.pdf
+          ? [{ label: "Open résumé PDF", detail: "A print-ready copy", icon: ExternalLink, href: asset(PORTFOLIO_INFO.meta.pdf) }]
+          : []),
+        {
+          label: "Get in touch",
+          detail: email ? `Email ${ownerName}` : "Use the contact section",
+          icon: Mail,
+          ...(email ? { href: `mailto:${encodeURIComponent(email)}` } : { section: "contact" }),
+        },
+      ],
+    },
+    {
+      id: "engineering",
+      label: "AI & engineering",
+      detail: "Applied AI, systems and guardrails",
+      icon: BrainCircuit,
+      answer: getTopicAnswer(ownerConfig, "engineering", {
+        projectCount: projects.length,
+        featuredProjectCount: engineeringProjectActions.length,
+        hasNote: Boolean(featuredNote),
+      }),
+      actions: [
+        ...(noteAction ? [noteAction] : []),
+        ...engineeringProjectActions,
+        {
+          label: "See relevant experience",
+          detail: "Skills and experience",
+          icon: ArrowUpRight,
+          to: "/resume",
+        },
+      ],
+    },
+    {
+      id: "learning",
+      label: "What I’m learning",
+      detail: "Field Notes and ideas in practice",
+      icon: BookOpen,
+      answer: getTopicAnswer(ownerConfig, "learning", {
+        projectCount: projects.length,
+        featuredProjectCount: learningProjectActions.length,
+        hasNote: Boolean(featuredNote),
+      }),
+      actions: [
+        ...(noteAction ? [noteAction] : []),
+        ...(publishedFieldNotes.length > 1
+          ? [{ label: "All Field Notes", detail: "Browse the complete notes list", icon: ArrowUpRight, to: "/notes" }]
+          : []),
+        ...learningProjectActions,
+        ...(!learningProjectActions.length && allProjectsAction ? [allProjectsAction] : []),
+      ],
+    },
+  ];
+  const topic = topics.find((item) => item.id === topicId);
+
+  useEffect(() => {
+    if (!open || !panelRef.current) return;
+    const panel = panelRef.current;
+    const parent = panel.parentElement;
+    if (!parent) return;
+    const blocked = Array.from(parent.children)
+      .filter((element) => element !== panel && !element.classList.contains("guided-chat__backdrop"))
+      .map((element) => element as HTMLElement);
+    const previous = blocked.map((element) => [element, element.inert] as const);
+    blocked.forEach((element) => { element.inert = true; });
+    return () => previous.forEach(([element, wasInert]) => { element.inert = wasInert; });
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -252,9 +273,50 @@ export default function GuidedChat({
     restoreFocus.current = true;
   }, [open]);
 
+  useEffect(() => {
+    if (!open || previousTopicId.current === topicId) return;
+    previousTopicId.current = topicId;
+    const frame = requestAnimationFrame(() => {
+      if (topicId) topicIntroRef.current?.focus();
+      else firstTopicRef.current?.focus();
+      if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, topicId]);
+
+  useEffect(() => {
+    if (!open || !openAnswer || !bodyRef.current) return;
+    const body = bodyRef.current;
+    const frame = requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+    return () => cancelAnimationFrame(frame);
+  }, [open, openAnswer, pending]);
+
+  useEffect(() => () => {
+    requestSequence.current += 1;
+    requestController.current?.abort();
+  }, []);
+
+  function discardPendingQuestion() {
+    const hadPendingRequest = requestController.current !== null;
+    requestSequence.current += 1;
+    // The request may already have reached the server; abandoning its UI result does not refund usage.
+    requestController.current?.abort();
+    requestController.current = null;
+    setPending(false);
+    if (hadPendingRequest) setOpenAnswer(null);
+  }
+
   function close(restore = true) {
+    discardPendingQuestion();
     restoreFocus.current = restore;
     onClose();
+  }
+
+  function selectTopic(id: string | null) {
+    discardPendingQuestion();
+    setQuestion("");
+    setOpenAnswer(null);
+    setTopicId(id);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -272,7 +334,10 @@ export default function GuidedChat({
     if (!controls.length) return;
     const first = controls[0];
     const last = controls[controls.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    if (!panelRef.current.contains(document.activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    } else if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last?.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
@@ -288,9 +353,16 @@ export default function GuidedChat({
     setQuestion("");
     setPending(true);
     setOpenAnswer({ question: submitted, answer: "", references: [], kind: "answer" });
+    const controller = new AbortController();
+    const sequence = ++requestSequence.current;
+    requestController.current = controller;
     try {
-      const response = await queryAssistant(submitted);
-      if (typeof response.answer !== "string" || !response.answer.trim()) {
+      const response = await queryAssistant(submitted, { signal: controller.signal });
+      if (sequence !== requestSequence.current) return;
+      const result = response && typeof response === "object" && !Array.isArray(response)
+        ? response
+        : {};
+      if (typeof result.answer !== "string" || !result.answer.trim()) {
         setOpenAnswer({
           question: submitted,
           answer: "I couldn’t find a grounded answer in my public portfolio details.",
@@ -300,12 +372,13 @@ export default function GuidedChat({
       } else {
         setOpenAnswer({
           question: submitted,
-          answer: response.answer.trim(),
-          references: referencesFor(response.sources),
+          answer: result.answer.trim(),
+          references: referencesFor(result.sources),
           kind: "answer",
         });
       }
     } catch (error) {
+      if (sequence !== requestSequence.current || controller.signal.aborted) return;
       if (error instanceof AssistantApiError && error.code === "daily_limit") {
         setOpenAnswer({ question: submitted, answer: dailyLimitMessage(), references: [], kind: "limit" });
       } else if (error instanceof AssistantApiError && error.code === "not_configured") {
@@ -324,13 +397,23 @@ export default function GuidedChat({
         });
       }
     } finally {
-      setPending(false);
+      if (sequence === requestSequence.current) {
+        requestController.current = null;
+        setPending(false);
+      }
     }
   }
 
   function goToSection(section: string) {
     close(false);
-    window.requestAnimationFrame(() => onNavigateSection(section));
+    window.requestAnimationFrame(() => {
+      onNavigateSection(section);
+      const target = document.getElementById(section);
+      if (target instanceof HTMLElement) {
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    });
   }
 
   function renderAction(action: GuidedAction) {
@@ -347,7 +430,7 @@ export default function GuidedChat({
     );
     const className = "guided-chat__action";
     if (action.to) {
-      return <Link className={className} to={action.to} onClick={() => close(false)} key={action.label}>{content}</Link>;
+      return <Link className={className} to={action.to} state={{ focusAfterGuidedChat: true }} onClick={() => close(false)} key={action.label}>{content}</Link>;
     }
     if (action.href) {
       const external = action.href.startsWith("https:");
@@ -363,7 +446,7 @@ export default function GuidedChat({
           ref={launcherRef}
           type="button"
           className="guided-chat__launcher"
-          aria-label="Chat with Satya"
+          aria-label={`Chat with ${ownerName}`}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls="guided-chat-panel"
@@ -371,7 +454,7 @@ export default function GuidedChat({
           onClick={onOpen}
         >
           <CliCompanion decorative className="guided-chat__launcher-mascot" />
-          <span>Chat with Satya</span>
+          <span>Chat with {ownerName}</span>
           <MessageCircle size={17} aria-hidden="true" />
         </button>
       )}
@@ -390,11 +473,11 @@ export default function GuidedChat({
             <header className="guided-chat__header">
               <CliCompanion decorative className="guided-chat__header-mascot" />
               <div className="guided-chat__header-titles">
-                <h2 id="guided-chat-title">Chat with Satya</h2>
+                <h2 id="guided-chat-title">Chat with {ownerName}</h2>
                 <span>Portfolio guide · AI-assisted</span>
               </div>
               {topic && (
-                <button type="button" className="guided-chat__back" onClick={() => { setTopicId(null); setOpenAnswer(null); }}>
+                <button type="button" className="guided-chat__back" onClick={() => selectTopic(null)}>
                   <ArrowLeft size={15} aria-hidden="true" />
                   <span>Topics</span>
                 </button>
@@ -404,20 +487,22 @@ export default function GuidedChat({
               </button>
             </header>
 
-            <div className="guided-chat__body">
+            <div ref={bodyRef} className="guided-chat__body">
               {!topic ? (
                 <>
                   <div className="guided-chat__intro">
                     <p className="guided-chat__eyebrow">A quick place to start</p>
-                    <h3>Hey, I’m Satya. What brings you here?</h3>
-                    <p>I can point you to my work, experience, notes or contact details. For open questions, I use the same bounded assistant as the terminal.</p>
-                    <p className="guided-chat__disclosure">AI portfolio guide • not a live reply</p>
+                    <h3>{renderWelcomeHeadline(profile.name, ownerConfig?.welcomeHeadline)}</h3>
+                    <p>{publishedFieldNotes.length
+                      ? ownerConfig?.welcomeText ?? "I can point you to my work, experience, notes or contact details. For open questions, I use the same bounded assistant as the terminal."
+                      : ownerConfig?.welcomeTextEmpty ?? "I can point you to my work, experience or contact details. For open questions, I use the same bounded assistant as the terminal."}</p>
+                    <p className="guided-chat__disclosure">{ownerConfig?.disclosure ?? "AI portfolio guide • not a live reply"}</p>
                   </div>
                   <div className="guided-chat__topics" aria-label="Choose a conversation topic">
-                    {topics.map((item) => {
+                    {topics.map((item, index) => {
                       const Icon = item.icon;
                       return (
-                        <button key={item.id} type="button" className="guided-chat__topic" onClick={() => { setTopicId(item.id); setOpenAnswer(null); }}>
+                        <button key={item.id} ref={index === 0 ? firstTopicRef : undefined} type="button" className="guided-chat__topic" onClick={() => selectTopic(item.id)}>
                           <Icon size={18} aria-hidden="true" />
                           <span><strong>{item.label}</strong><small>{item.detail}</small></span>
                           <ArrowRight size={16} aria-hidden="true" />
@@ -428,7 +513,7 @@ export default function GuidedChat({
                 </>
               ) : (
                 <>
-                  <div className="guided-chat__topic-intro">
+                  <div ref={topicIntroRef} className="guided-chat__topic-intro" tabIndex={-1}>
                     <p className="guided-chat__eyebrow">{topic.label}</p>
                     <p>{topic.answer}</p>
                   </div>
@@ -461,7 +546,7 @@ export default function GuidedChat({
                 {email ? (
                   <a className="guided-chat__footer-link" href={`mailto:${encodeURIComponent(email)}`}>
                     <Mail size={16} aria-hidden="true" />
-                    <span>Email Satya</span>
+                    <span>Email {ownerName}</span>
                   </a>
                 ) : (
                   <button className="guided-chat__footer-link" type="button" onClick={() => goToSection("contact")}>

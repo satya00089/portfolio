@@ -22,12 +22,18 @@ export class AssistantApiError extends Error {
 
 export const assistantConfigured = Boolean(ragApiUrl);
 
-export async function queryAssistant(question: string): Promise<AssistantResponse> {
+export async function queryAssistant(
+  question: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<AssistantResponse> {
   if (!ragApiUrl) throw new AssistantApiError("not_configured");
 
   const url = `${ragApiUrl.replace(/\/$/, "")}/api/query`;
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12_000);
+  const abortFromCaller = () => controller.abort();
+  if (options.signal?.aborted) controller.abort();
+  else options.signal?.addEventListener("abort", abortFromCaller, { once: true });
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -54,6 +60,7 @@ export async function queryAssistant(question: string): Promise<AssistantRespons
     return await response.json() as AssistantResponse;
   } finally {
     window.clearTimeout(timeout);
+    options.signal?.removeEventListener("abort", abortFromCaller);
   }
 }
 
