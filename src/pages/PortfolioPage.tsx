@@ -21,6 +21,7 @@ import { ProjectModal } from "../components/ProjectModal";
 import { EditorialProjectCover } from "../components/EditorialProjectCover";
 import { hasEditorialProjectCover } from "../config/editorialProjectCovers";
 import CLIResume from "../components/CLIResume";
+import GuidedChat from "../components/GuidedChat";
 import { GitHubCity } from "../components/GitHubCity";
 import { WORLD_LAND_PATH } from "../assets/worldLand";
 import "../editorial.css";
@@ -445,6 +446,7 @@ function WorkAtlas({ onOpen }: { onOpen: (project: Project) => void }) {
 function PortfolioContent() {
   const [selected, setSelected] = useState<Project | null>(null);
   const [showCLI, setShowCLI] = useState(false);
+  const [showGuidedChat, setShowGuidedChat] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<string>("about");
   const { dark, toggle } = useTheme();
@@ -572,7 +574,10 @@ function PortfolioContent() {
             type="button"
             className="ed-pill ed-cli"
             aria-label="Open CLI résumé"
-            onClick={() => setShowCLI(true)}
+            onClick={() => {
+              setShowGuidedChat(false);
+              setShowCLI(true);
+            }}
           >
             CLI <span>résumé</span>
             <ArrowUpRight size={15} />
@@ -590,6 +595,14 @@ function PortfolioContent() {
         </div>
       </header>
       <CLIResume open={showCLI} onClose={() => setShowCLI(false)} />
+      <GuidedChat
+        open={showGuidedChat}
+        hideLauncher={showCLI}
+        onOpen={() => setShowGuidedChat(true)}
+        onClose={() => setShowGuidedChat(false)}
+        onOpenTerminal={() => setShowCLI(true)}
+        onNavigateSection={(section) => scrollToSection(section)}
+      />
       <main>
         <EditorialHero />
         <section id="projects" tabIndex={-1} className="ed-section">

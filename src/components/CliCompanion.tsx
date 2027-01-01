@@ -2,10 +2,12 @@ import type { SVGProps } from "react";
 
 type CliCompanionProps = SVGProps<SVGSVGElement> & {
   state?: "idle" | "thinking";
+  decorative?: boolean;
 };
 
 export default function CliCompanion({
   state = "idle",
+  decorative = false,
   className = "",
   ...props
 }: CliCompanionProps) {
@@ -16,8 +18,9 @@ export default function CliCompanion({
       {...props}
       className={`cli-companion${thinking ? " cli-companion--thinking" : ""}${className ? ` ${className}` : ""}`}
       viewBox="0 0 32 32"
-      role="img"
-      aria-label={thinking ? "Assistant is thinking" : "Assistant"}
+      role={decorative ? "presentation" : "img"}
+      aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : thinking ? "Assistant is thinking" : "Assistant"}
       focusable="false"
     >
       <path

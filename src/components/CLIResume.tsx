@@ -3,37 +3,13 @@ import type { Portfolio } from "../types/portfolio";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
 
 import { ragApiUrl } from "../config/site";
+import { AssistantApiError, dailyLimitMessage, queryAssistant } from "../lib/assistantApi";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { fieldNotes, publishedFieldNotes, notePath } from "../content/fieldNotes";
 import CliCompanion from "./CliCompanion";
 
 const API_URL = ragApiUrl;
-
-class AssistantApiError extends Error {
-  readonly code: string;
-
-  constructor(code: string) {
-    super(code);
-    this.name = "AssistantApiError";
-    this.code = code;
-  }
-}
-
-function dailyLimitMessage(now = new Date()) {
-  const resetAt = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-  );
-  const resetDate = resetAt.toISOString().slice(0, 10);
-  const localTime = resetAt.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const localReset = timeZone ? `${localTime} ${timeZone}` : localTime;
-
-  return `Alright, I’m calling it a day. Even my digital self needs a breather. Let’s pick this up again soon.\nAI chat is available again at ${resetDate} 00:00 UTC (5:30 AM IST; your local time: ${localReset}). Local résumé and notes commands still work.\n`;
-}
 
 type Props = { open?: boolean; onClose?: () => void };
 
@@ -416,7 +392,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
   async function askAssistant(question: string) {
     setProcessing(true);
     try {
-      const resp = await queryRagApi(question);
+      const resp = await queryAssistant(question);
       if (typeof resp?.answer !== "string" || !resp.answer.trim()) {
         await typeOut("The assistant could not produce an answer. Local commands still work.\n");
         return;
@@ -531,39 +507,6 @@ export default function CLIResume({ open = false, onClose }: Props) {
         </ul>}
       </React.Fragment>;
     });
-  }
-
-  async function queryRagApi(q: string) {
-    const url = `${API_URL.replace(/\/$/, "")}/api/query`;
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 12_000);
-    try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ q: q.slice(0, 1000) }),
-        signal: controller.signal,
-      });
-      if (!resp.ok) {
-        let code = "unknown";
-        try {
-          const body = await resp.json();
-          if (
-            body?.detail &&
-            typeof body.detail === "object" &&
-            typeof body.detail.code === "string"
-          ) {
-            code = body.detail.code;
-          }
-        } catch {
-          // Keep the generic failure path when an error response is not JSON.
-        }
-        throw new AssistantApiError(code);
-      }
-      return await resp.json();
-    } finally {
-      window.clearTimeout(timeout);
-    }
   }
 
   if (!visible) return null;

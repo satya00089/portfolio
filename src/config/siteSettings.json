@@ -39,6 +39,28 @@
     ]
   },
   "workIntro": "Products I've designed and built across system design, AI test automation, learning, and cloud infrastructure. Explore the details behind each one.",
+  "guidedChat": {
+    "profileName": "Satya Subudhi",
+    "welcomeHeadline": "Hey, I’m {firstName}. What brings you here?",
+    "welcomeText": "I can point you to my work, experience, notes or contact details. For open questions, I use the same bounded assistant as the terminal.",
+    "welcomeTextEmpty": "I can point you to my work, experience or contact details. For open questions, I use the same bounded assistant as the terminal.",
+    "disclosure": "AI portfolio guide • not a live reply",
+    "topicAnswers": {
+      "work": "Most of my work sits between the product people use and the systems underneath it. Diagramwise is a good place to see how I approach a complex workspace.",
+      "workEmpty": "This portfolio doesn’t have any projects configured yet. You can still explore my résumé or get in touch.",
+      "hiring": "If you’re hiring for full-stack, platform or applied AI engineering, my experience spans product interfaces, Python services and cloud delivery. Here are the useful next steps.",
+      "engineering": "I’ve worked on agentic workflows, retrieval and engineering automation. I also wrote down what I learned while testing this portfolio assistant’s boundaries.",
+      "engineeringEmpty": "I’ve worked across software and engineering. Here are the related projects and experience available in this portfolio.",
+      "learning": "I keep Field Notes on the decisions and edge cases that change how I build. They’re a short record of the thinking behind the work, not a grand theory of everything.",
+      "learningEmpty": "There aren’t any published Field Notes in this portfolio yet. The résumé has more background on my engineering experience."
+    },
+    "featuredProjectIds": {
+      "work": ["diagramwise", "test-that"],
+      "engineering": ["test-that"],
+      "learning": ["learn-algo"]
+    },
+    "featuredNoteSlug": "i-tried-to-break-my-own-ai-assistant"
+  },
   "features": {
     "atlas": true,
     "githubCity": true
