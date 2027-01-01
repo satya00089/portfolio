@@ -3,6 +3,13 @@ import type { Portfolio } from "../types/portfolio";
 import { PORTFOLIO_INFO } from "../config/portfolioData";
 
 import { ragApiUrl } from "../config/site";
+import { AssistantApiError, dailyLimitMessage, queryAssistant } from "../lib/assistantApi";
+import {
+  beginAssistantRequest,
+  finishAssistantRequest,
+  ownsAssistantRequest,
+  useAssistantRequestBusy,
+} from "../lib/assistantRequestGate";
 import { Link, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { fieldNotes, publishedFieldNotes, notePath } from "../content/fieldNotes";
@@ -10,32 +17,7 @@ import CliCompanion from "./CliCompanion";
 
 const API_URL = ragApiUrl;
 
-class AssistantApiError extends Error {
-  readonly code: string;
-
-  constructor(code: string) {
-    super(code);
-    this.name = "AssistantApiError";
-    this.code = code;
-  }
-}
-
-function dailyLimitMessage(now = new Date()) {
-  const resetAt = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-  );
-  const resetDate = resetAt.toISOString().slice(0, 10);
-  const localTime = resetAt.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const localReset = timeZone ? `${localTime} ${timeZone}` : localTime;
-
-  return `Alright, I’m calling it a day. Even my digital self needs a breather. Let’s pick this up again soon.\nAI chat is available again at ${resetDate} 00:00 UTC (5:30 AM IST; your local time: ${localReset}). Local résumé and notes commands still work.\n`;
-}
-
-type Props = { open?: boolean; onClose?: () => void };
+type Props = { open?: boolean; onClose?: () => void; embedded?: boolean; active?: boolean };
 
 const resumeData: Portfolio = PORTFOLIO_INFO;
 type HistoryItem = {
@@ -46,7 +28,7 @@ type HistoryItem = {
   meta?: { id?: string; sources?: Array<{ label: string; slug?: string }> };
 };
 
-export default function CLIResume({ open = false, onClose }: Props) {
+export default function CLIResume({ open = false, onClose, embedded = false, active = true }: Props) {
   const navigate = useNavigate();
   const [visible, setVisible] = useState(open);
   const [minimized, setMinimized] = useState(false);
@@ -62,22 +44,36 @@ export default function CLIResume({ open = false, onClose }: Props) {
   const [processing, setProcessing] = useState(false);
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [cmdIndex, setCmdIndex] = useState<number | null>(null);
+  const requestBusy = useAssistantRequestBusy();
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const terminalSession = useRef(0);
 
   const handleClose = useCallback(() => {
+    if (embedded) {
+      onClose?.();
+      return;
+    }
     setVisible(false);
     setMinimized(false);
     setFullscreen(false);
     onClose?.();
-  }, [onClose]);
-
-  useEffect(() => setVisible(open), [open]);
+  }, [embedded, onClose]);
 
   useEffect(() => {
-    if (visible && !minimized) inputRef.current?.focus();
-  }, [visible, minimized]);
+    setVisible(open);
+    if (!open) {
+      terminalSession.current += 1;
+      setProcessing(false);
+    }
+  }, [open]);
+
+  useEffect(() => () => { terminalSession.current += 1; }, []);
+
+  useEffect(() => {
+    if (visible && !minimized && (!embedded || active)) inputRef.current?.focus();
+  }, [visible, minimized, embedded, active]);
 
   useEffect(() => {
     // scroll to bottom when history changes
@@ -89,7 +85,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!visible) return;
+      if (!visible || embedded) return;
       if (e.key === "Escape") handleClose();
       if (e.key === "m" && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
@@ -98,7 +94,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible, handleClose]);
+  }, [visible, embedded, handleClose]);
 
   /* ---------------- typewriter helper ---------------- */
   async function typeOut(
@@ -414,9 +410,16 @@ export default function CLIResume({ open = false, onClose }: Props) {
   }
 
   async function askAssistant(question: string) {
+    const lease = beginAssistantRequest("terminal");
+    if (!lease) {
+      await typeOut("Another assistant question is still in progress. Please wait before asking again; local commands remain available.\n");
+      return;
+    }
+    const session = terminalSession.current;
     setProcessing(true);
     try {
-      const resp = await queryRagApi(question);
+      const resp = await queryAssistant(question);
+      if (!ownsAssistantRequest(lease) || session !== terminalSession.current) return;
       if (typeof resp?.answer !== "string" || !resp.answer.trim()) {
         await typeOut("The assistant could not produce an answer. Local commands still work.\n");
         return;
@@ -436,13 +439,16 @@ export default function CLIResume({ open = false, onClose }: Props) {
         }
       }
     } catch (error) {
+      if (!ownsAssistantRequest(lease) || session !== terminalSession.current) return;
       if (error instanceof AssistantApiError && error.code === "daily_limit") {
         await typeOut(dailyLimitMessage());
       } else {
         await typeOut("Assistant unavailable right now. Local résumé and notes commands still work.\n");
       }
     } finally {
-      setProcessing(false);
+      const ownsRequest = ownsAssistantRequest(lease);
+      finishAssistantRequest(lease);
+      if (ownsRequest && session === terminalSession.current) setProcessing(false);
     }
   }
 
@@ -533,59 +539,27 @@ export default function CLIResume({ open = false, onClose }: Props) {
     });
   }
 
-  async function queryRagApi(q: string) {
-    const url = `${API_URL.replace(/\/$/, "")}/api/query`;
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 12_000);
-    try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ q: q.slice(0, 1000) }),
-        signal: controller.signal,
-      });
-      if (!resp.ok) {
-        let code = "unknown";
-        try {
-          const body = await resp.json();
-          if (
-            body?.detail &&
-            typeof body.detail === "object" &&
-            typeof body.detail.code === "string"
-          ) {
-            code = body.detail.code;
-          }
-        } catch {
-          // Keep the generic failure path when an error response is not JSON.
-        }
-        throw new AssistantApiError(code);
-      }
-      return await resp.json();
-    } finally {
-      window.clearTimeout(timeout);
-    }
-  }
-
   if (!visible) return null;
 
   return (
     <>
       {/* Keep the CLI modal and its background interaction consistent. */}
-      <div
+      {!embedded && <div
         className={`cli-backdrop fixed inset-0 z-60 ${minimized ? "cli-backdrop--minimized" : ""}`}
         aria-hidden
         onMouseDown={handleClose}
-      />
+      />}
 
       {/* Docked on desktop, full-screen on small screens or when expanded. */}
       <div
-        className={`cli-positioner ${fullscreen ? "cli-positioner--fullscreen" : minimized ? "cli-positioner--minimized" : ""}`}
-        role="dialog"
-        aria-modal={!minimized}
-        aria-label="Interactive portfolio CLI"
+        hidden={embedded && !active}
+        className={`cli-positioner ${embedded ? "cli-positioner--embedded" : ""} ${fullscreen ? "cli-positioner--fullscreen" : minimized ? "cli-positioner--minimized" : ""}`}
+        role={embedded ? undefined : "dialog"}
+        aria-modal={embedded ? undefined : !minimized}
+        aria-label={embedded ? undefined : "Interactive portfolio CLI"}
       >
         <div
-          className={`cli-window w-full overflow-hidden transition-all ${fullscreen ? "cli-window--fullscreen" : minimized ? "cli-window--minimized" : ""}`}
+          className={`cli-window w-full overflow-hidden transition-all ${embedded ? "cli-window--embedded" : ""} ${fullscreen ? "cli-window--fullscreen" : minimized ? "cli-window--minimized" : ""}`}
         >
           {/* Use grid layout: title / content / input rows.
               IMPORTANT: content uses min-h-0 so overflow-y works inside the grid. */}
@@ -595,7 +569,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
           >
             {/* ---------- TITLEBAR: restored to original visual layout ---------- */}
             <div className="cli-titlebar flex items-center gap-3 px-3 py-2">
-              <div className="cli-window-controls flex items-center gap-2">
+              {!embedded && <div className="cli-window-controls flex items-center gap-2">
                 <button
                   onClick={handleClose}
                   title="Close"
@@ -622,7 +596,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
                 >
                   □
                 </button>
-              </div>
+              </div>}
 
               <div className="cli-title-label ml-3 flex items-center gap-2">
                 <div className="cli-title-chip text-xs font-bold px-2 py-0.5">
@@ -662,7 +636,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
                 aria-live="polite"
                 tabIndex={0}
                 style={{
-                  maxHeight: fullscreen ? "calc(100dvh - 116px)" : "70vh",
+                  maxHeight: embedded ? "100%" : fullscreen ? "calc(100dvh - 116px)" : "70vh",
                   background: "transparent",
                   color: "var(--text)",
                 }}
@@ -676,6 +650,7 @@ export default function CLIResume({ open = false, onClose }: Props) {
                   if (atTop || atBottom) e.stopPropagation();
                 }}
               >
+                {requestBusy && !processing && <p className="cli-request-status" role="status">An assistant question is in progress. Local commands remain available.</p>}
                 {renderHistory()}
                 {processing && <CliCompanion state="thinking" className="ml-2" />}
               </div>
